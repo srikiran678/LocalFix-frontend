@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Screen =
   | "welcome"
@@ -102,6 +102,21 @@ function Logo({ compact = false }: { compact?: boolean }) {
   return <div className="flex items-center gap-2.5"><img src="/assets/localfix-icon.svg" alt="" className="h-10 w-9 rounded-xl object-cover" /><span className="text-xl font-bold tracking-tight text-slate-900">LocalFix</span></div>;
 }
 
+function SplashLoader() {
+  return <div className="flex h-full flex-col items-center justify-center bg-[#efebdb] px-8 text-center">
+    <div className="brand-pulse relative"><span className="brand-ring" /><img src="/assets/localfix-logo.svg" alt="LocalFix" className="relative h-44 w-44 rounded-[32px] object-contain" /></div>
+    <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.2em] text-slate-500">Reliable help, close to home</p>
+    <div className="mt-10 flex items-center gap-1.5" aria-label="Loading"><span className="loading-dot" /><span className="loading-dot delay-1" /><span className="loading-dot delay-2" /></div>
+  </div>;
+}
+
+function LoadingOverlay() {
+  return <div className="loading-overlay" aria-live="polite" aria-label="Loading">
+    <div className="rounded-2xl bg-white p-4 shadow-xl"><img src="/assets/localfix-icon.svg" alt="" className="h-10 w-9 rounded-xl" /></div>
+    <span className="mt-3 text-xs font-semibold text-slate-600">Finding the best match…</span>
+  </div>;
+}
+
 function StatusBar() {
   return <div className="flex h-7 shrink-0 items-center justify-between px-6 text-[11px] font-semibold text-slate-700"><span>9:41</span><div className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-[2px] border border-current" /><span className="h-2.5 w-3.5 rounded-[2px] bg-current" /></div></div>;
 }
@@ -199,6 +214,10 @@ function Services({ go }: { go: (s: Screen) => void }) {
 
 function Technicians({ go }: { go: (s: Screen) => void }) {
   return <div className="h-full bg-[#F8FAFC]"><Header title="Electricians" back={() => go("home")} right={<button onClick={() => go("map")} className="flex items-center gap-1.5 rounded-xl bg-teal-50 px-3 py-2 text-xs font-bold text-teal-700"><Icon name="location" size={16} /> Map</button>} /><div className="px-4 py-4"><SearchBar placeholder="Search by name or service" /><div className="no-scrollbar my-4 flex gap-2 overflow-x-auto"><button className="chip active">Available now</button><button className="chip">Within 3 km</button><button className="chip">Top rated</button><button className="chip">Price</button></div><div className="mb-3 flex items-center justify-between"><span className="text-xs text-slate-500">18 professionals found</span><button className="text-xs font-semibold text-teal-700">Sort: Recommended⌄</button></div><div className="space-y-3">{techs.map((t) => <button key={t.name} onClick={() => go("technician")} className="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm"><div className="flex gap-3"><div className="relative"><Avatar initials={t.photo} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${t.available ? "bg-green-500" : "bg-slate-300"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{t.name}</b><Icon name="shield" size={15} className="text-teal-700" /></div><span className="text-xs text-slate-500">{t.job} · {t.exp}</span><div className="mt-2 flex items-center gap-3 text-[11px]"><span className="flex items-center gap-1 font-semibold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {t.rating} <i className="font-normal not-italic text-slate-400">({t.reviews})</i></span><span className="text-slate-500">{t.distance}</span></div></div><Icon name="chevron" size={18} className="text-slate-300" /></div><div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className={`text-xs font-medium ${t.available ? "text-green-600" : "text-slate-400"}`}>{t.available ? "Available today" : "Next available tomorrow"}</span><span className="text-xs text-slate-500">Starts at <b className="text-slate-900">{t.price}</b></span></div></button>)}</div></div></div>;
+}
+
+function TechnicianSkeleton() {
+  return <div className="space-y-3 px-4 py-4">{[1, 2, 3].map((item) => <div key={item} className="rounded-2xl bg-white p-4 shadow-sm"><div className="flex gap-3"><span className="skeleton h-12 w-12 shrink-0 rounded-2xl" /><div className="flex-1 space-y-2"><span className="skeleton block h-3 w-28 rounded" /><span className="skeleton block h-2.5 w-36 rounded" /><span className="skeleton block h-2.5 w-20 rounded" /></div></div><span className="skeleton mt-4 block h-9 w-full rounded-xl" /></div>)}</div>;
 }
 
 const mapTechnicians = [
@@ -344,9 +363,21 @@ function Jobs({ go }: { go: (s: Screen) => void }) {
 export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
   const [role, setRole] = useState<"customer" | "tech">("customer");
-  const go = (s: Screen) => setScreen(s);
+  const [booting, setBooting] = useState(true);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setBooting(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const go = (s: Screen) => {
+    setScreen(s);
+    if (["technicians", "map", "confirmed", "tech-dashboard"].includes(s)) {
+      setLoading(true);
+      window.setTimeout(() => setLoading(false), 650);
+    }
+  };
   const screens: Record<Screen, React.ReactNode> = {
     welcome: <Welcome go={go} />, role: <Role go={go} setRole={setRole} />, login: <Login go={go} />, location: <Location go={go} />, home: <Home go={go} />, services: <Services go={go} />, technicians: <Technicians go={go} />, map: <MapDiscovery go={go} />, technician: <Technician go={go} />, booking: <Booking go={go} />, confirmed: <Confirmed go={go} />, bookings: <Bookings go={go} />, notifications: <Notifications go={go} tech={role === "tech"} />, profile: <Profile go={go} tech={role === "tech"} setRole={setRole} />, "tech-register": <TechRegister go={go} />, verification: <Verification go={go} />, "tech-dashboard": <TechDashboard go={go} />, requests: <Requests go={go} />, jobs: <Jobs go={go} />,
   };
-  return <main className="app-stage"><div className="phone-shell"><StatusBar />{screens[screen]}</div></main>;
+  return <main className="app-stage"><div className="phone-shell">{!booting && <StatusBar />}<div key={booting ? "boot" : screen} className="screen-view">{booting ? <SplashLoader /> : screens[screen]}</div>{loading && !booting && <LoadingOverlay />}</div></main>;
 }
