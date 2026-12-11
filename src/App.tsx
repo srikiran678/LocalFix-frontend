@@ -265,46 +265,28 @@ const mapTechnicians = [
   { name: "Venkatesh N.", job: "Mechanic", rating: "4.8", distance: "4.2 km", initials: "VN", lat: 14.4384, lng: 80.0041, available: true },
 ];
 
-function CleanMapLayout({ zoom }: { zoom: number }) {
-  const scale = 1 + (zoom - 13) * 0.08;
-  const roads = [
-    { left: "-8%", top: "18%", width: "118%", rotate: 12, major: true },
-    { left: "-14%", top: "44%", width: "128%", rotate: -9, major: true },
-    { left: "-6%", top: "69%", width: "116%", rotate: 6, major: false },
-    { left: "8%", top: "31%", width: "92%", rotate: 74, major: true },
-    { left: "37%", top: "25%", width: "85%", rotate: 88, major: false },
-    { left: "61%", top: "20%", width: "88%", rotate: 102, major: true },
-    { left: "-12%", top: "57%", width: "74%", rotate: 32, major: false },
-    { left: "42%", top: "52%", width: "75%", rotate: -34, major: false },
-    { left: "4%", top: "82%", width: "108%", rotate: -16, major: false },
-  ];
-  const streets = Array.from({ length: 18 }, (_, i) => ({
-    left: `${-12 + (i % 6) * 22}%`,
-    top: `${12 + Math.floor(i / 6) * 28}%`,
-    rotate: i % 2 === 0 ? 18 : 96,
-  }));
-  return <div className="clean-map" style={{ transform: `scale(${scale})` }} aria-hidden="true">
-    <div className="map-water" />
-    <div className="map-park park-one" />
-    <div className="map-park park-two" />
-    {streets.map((street, i) => <span key={`street-${i}`} className="map-street" style={{ left: street.left, top: street.top, rotate: `${street.rotate}deg` }} />)}
-    {roads.map((road, i) => <span key={`road-${i}`} className={road.major ? "map-road major" : "map-road"} style={{ left: road.left, top: road.top, width: road.width, rotate: `${road.rotate}deg` }} />)}
-    <span className="map-label city">Nellore</span>
-    <span className="map-label magunta">Magunta Layout</span>
-    <span className="map-label vedayapalem">Vedayapalem</span>
-    <span className="map-label mini">Dargamitta</span>
-    <span className="map-label road-label">Grand Trunk Road</span>
-  </div>;
-}
-
-function PreciseNelloreMap({ technicians, selected, zoom, onSelect }: { technicians: typeof mapTechnicians; selected: number; zoom: number; onSelect: (index: number) => void }) {
+function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect }: { technicians: typeof mapTechnicians; selected: number; zoom: number; userLocation: [number, number]; onSelect: (index: number) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
+  const locationMarkerRef = useRef<L.CircleMarker | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current, { center: [14.4426, 79.9865], zoom, zoomControl: false, attributionControl: false, minZoom: 11, maxZoom: 18 });
+    const map = L.map(containerRef.current, {
+      center: userLocation,
+      zoom,
+      zoomControl: false,
+      attributionControl: false,
+      minZoom: 11,
+      maxZoom: 18,
+      dragging: true,
+      touchZoom: true,
+      doubleClickZoom: true,
+      scrollWheelZoom: true,
+      keyboard: true,
+      bounceAtZoomLimits: false,
+    });
     const mapTilerKey = import.meta.env.VITE_MAPTILER_API_KEY?.trim();
     const tiles = mapTilerKey
       ? L.tileLayer(`https://api.maptiler.com/maps/streets-v2-light/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`, {
@@ -317,7 +299,6 @@ function PreciseNelloreMap({ technicians, selected, zoom, onSelect }: { technici
           attribution: "© OpenStreetMap contributors © CARTO",
         });
     tiles.addTo(map);
-    L.circleMarker([14.4426, 79.9865], { radius: 8, color: "#ffffff", weight: 4, fillColor: "#2563EB", fillOpacity: 1 }).addTo(map).bindTooltip("Your selected location", { direction: "top", offset: [0, -8] });
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     window.setTimeout(() => map.invalidateSize(), 0);
@@ -330,6 +311,14 @@ function PreciseNelloreMap({ technicians, selected, zoom, onSelect }: { technici
   useEffect(() => {
     mapRef.current?.setZoom(zoom);
   }, [zoom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    locationMarkerRef.current?.remove();
+    locationMarkerRef.current = L.circleMarker(userLocation, { radius: 8, color: "#ffffff", weight: 4, fillColor: "#2563EB", fillOpacity: 1 }).addTo(map).bindTooltip("Your location", { direction: "top", offset: [0, -8] });
+    map.panTo(userLocation, { animate: true, duration: 0.5 });
+  }, [userLocation]);
 
   useEffect(() => {
     const layer = markersRef.current;
@@ -355,8 +344,28 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
   const [service, setService] = useState("All");
   const [selected, setSelected] = useState(0);
   const [scanning, setScanning] = useState(true);
-  const filtered = mapTechnicians.filter((t) => service === "All" || t.job === service);
+  const [userLocation, setUserLocation] = useState<[number, number]>([14.4378, 79.985]);
+  const [locationState, setLocationState] = useState<"idle" | "locating" | "denied">("idle");
+  const filtered = mapTechnicians
+    .filter((t) => service === "All" || t.job === service)
+    .filter((tech, index, list) => list.findIndex((item) => item.lat === tech.lat && item.lng === tech.lng) === index);
   const active = filtered[selected] || filtered[0];
+  const locateUser = () => {
+    if (!navigator.geolocation) {
+      setLocationState("denied");
+      return;
+    }
+    setLocationState("locating");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setUserLocation([coords.latitude, coords.longitude]);
+        setZoom(16);
+        setLocationState("idle");
+      },
+      () => setLocationState("denied"),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
+    );
+  };
   const selectService = (value: string) => {
     setService(value);
     setSelected(0);
@@ -364,17 +373,13 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     window.setTimeout(() => setScanning(false), 1400);
   };
   return <div className="relative h-full overflow-hidden bg-[#dce9df]">
-    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><PreciseNelloreMap technicians={filtered} selected={selected} zoom={zoom} onSelect={(index) => { setSelected(index); setScanning(false); }} /></div>
+    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><PreciseNelloreMap technicians={filtered} selected={selected} zoom={zoom} userLocation={userLocation} onSelect={(index) => { setSelected(index); setScanning(false); }} /></div>
     <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
       <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-3 shadow-lg"><img src="/assets/localfix-icon.svg" alt="LocalFix" className="h-7 w-6 rounded-md object-cover" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
+      {locationState === "denied" && <p className="mx-auto mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-600 shadow">Location unavailable · showing Magunta Layout</p>}
     </div>
-    <div className="absolute left-1/2 top-[43%] z-10 -translate-x-1/2 -translate-y-1/2">
-      {scanning && <><span className="map-radar one" /><span className="map-radar two" /></>}
-      <span className="relative grid h-16 w-16 place-items-center rounded-full bg-blue-500/15 ring-1 ring-blue-500/25"><span className="h-5 w-5 rounded-full border-[4px] border-white bg-blue-600 shadow-lg" /></span>
-      <span className="absolute left-1/2 top-[70px] -translate-x-1/2 whitespace-nowrap rounded-lg bg-white/90 px-2 py-1 text-[9px] font-bold text-blue-700 shadow">You are here</span>
-    </div>
-    <div className="absolute right-4 top-[42%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(18, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom in">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center text-xl font-semibold" aria-label="Zoom out">−</button></div>
+    <div className="absolute right-4 top-[38%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(18, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom in">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom out">−</button><button onClick={locateUser} className={`grid h-11 w-11 place-items-center text-blue-600 ${locationState === "locating" ? "animate-pulse" : ""}`} aria-label="Use my precise location"><Icon name="location" size={19} /></button></div>
     <button onClick={() => { setScanning(true); window.setTimeout(() => setScanning(false), 1800); }} className="map-scan-button absolute bottom-[204px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/20"><span className={scanning ? "animate-spin" : ""}><Icon name="location" size={16} /></span>{scanning ? "Scanning Nellore…" : `Scan this area · ${filtered.length} found`}</button>
     <div className="map-sheet absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
