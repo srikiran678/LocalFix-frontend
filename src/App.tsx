@@ -96,7 +96,10 @@ const techs = [
 ];
 
 function Logo({ compact = false }: { compact?: boolean }) {
-  return <div className="flex items-center gap-2.5"><div className={`${compact ? "h-9 w-9" : "h-14 w-14"} grid place-items-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/20`}><Icon name="tools" size={compact ? 19 : 27} /></div>{compact && <span className="text-xl font-bold tracking-tight text-slate-900">Local<span className="text-teal-700">Fix</span></span>}</div>;
+  if (!compact) {
+    return <img src="/assets/localfix-logo.svg" alt="LocalFix" className="h-24 w-24 rounded-2xl object-contain" />;
+  }
+  return <div className="flex items-center gap-2.5"><img src="/assets/localfix-icon.svg" alt="" className="h-10 w-9 rounded-xl object-cover" /><span className="text-xl font-bold tracking-tight text-slate-900">LocalFix</span></div>;
 }
 
 function StatusBar() {
