@@ -227,7 +227,7 @@ function TerrainTiles({ zoom }: { zoom: number }) {
     for (let x = 0; x < 5; x++) {
       const tileX = baseX + x;
       const tileY = baseY + y;
-      tiles.push(<img key={`${tileX}-${tileY}`} src={`https://a.tile.opentopomap.org/${zoom}/${tileX}/${tileY}.png`} alt="" draggable={false} className="absolute h-64 w-64 max-w-none select-none" style={{ left: x * 256 - 512 - offsetX + 195, top: y * 256 - 768 - offsetY + 310 }} />);
+      tiles.push(<img key={`${tileX}-${tileY}`} src={`https://a.basemaps.cartocdn.com/light_all/${zoom}/${tileX}/${tileY}.png`} alt="" draggable={false} className="absolute h-64 w-64 max-w-none select-none" style={{ left: x * 256 - 512 - offsetX + 195, top: y * 256 - 768 - offsetY + 310 }} />);
     }
   }
   return <>{tiles}</>;
@@ -263,7 +263,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     <div className="absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
       {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
-      <p className="mt-3 text-center text-[8px] text-slate-400">Terrain map © OpenTopoMap contributors · Map data © OpenStreetMap</p>
+      <p className="mt-3 text-center text-[8px] text-slate-400">Map © OpenStreetMap contributors · © CARTO</p>
     </div>
   </div>;
 }
@@ -345,5 +345,5 @@ export default function App() {
   const screens: Record<Screen, React.ReactNode> = {
     welcome: <Welcome go={go} />, role: <Role go={go} setRole={setRole} />, login: <Login go={go} />, location: <Location go={go} />, home: <Home go={go} />, services: <Services go={go} />, technicians: <Technicians go={go} />, map: <MapDiscovery go={go} />, technician: <Technician go={go} />, booking: <Booking go={go} />, confirmed: <Confirmed go={go} />, bookings: <Bookings go={go} />, notifications: <Notifications go={go} tech={role === "tech"} />, profile: <Profile go={go} tech={role === "tech"} setRole={setRole} />, "tech-register": <TechRegister go={go} />, verification: <Verification go={go} />, "tech-dashboard": <TechDashboard go={go} />, requests: <Requests go={go} />, jobs: <Jobs go={go} />,
   };
-  return <main className="app-stage"><div className="phone-shell"><StatusBar />{screens[screen]}</div><aside className="preview-note"><Logo compact /><h2>Local services.<br />Done right.</h2><p>An interactive product preview for customers and technicians in Nellore.</p><div className="mt-8 flex items-center gap-2 text-sm font-semibold text-teal-800"><span className="h-2 w-2 rounded-full bg-green-500" /> Prototype ready to explore</div></aside></main>;
+  return <main className="app-stage"><div className="phone-shell"><StatusBar />{screens[screen]}</div></main>;
 }

@@ -39,10 +39,7 @@
     justify-content: center;
     gap: 72px;
     padding: 28px;
-    background:
-      radial-gradient(circle at 10% 15%, rgba(15, 118, 110, .12), transparent 26%),
-      radial-gradient(circle at 90% 80%, rgba(37, 99, 235, .08), transparent 24%),
-      #f2f7f6;
+    background: #ffffff;
   }
   .phone-shell {
     width: 390px;
@@ -59,24 +56,6 @@
   .phone-shell > :last-child {
     min-height: 0;
     flex: 1;
-  }
-  .preview-note {
-    width: 330px;
-  }
-  .preview-note h2 {
-    margin-top: 30px;
-    font-size: 44px;
-    line-height: 1.05;
-    letter-spacing: -.045em;
-    font-weight: 800;
-    color: #0f172a;
-  }
-  .preview-note p {
-    margin-top: 18px;
-    max-width: 300px;
-    font-size: 16px;
-    line-height: 1.7;
-    color: #64748b;
   }
   .tap {
     display: grid;
@@ -223,10 +202,10 @@
     width: 46px;
     height: 46px;
     transform: translate(-50%, -50%);
-    border: 3px solid white;
+    border: 3px solid #0f766e;
     border-radius: 50% 50% 50% 10%;
-    background: #0f766e;
-    color: white;
+    background: white;
+    color: #0f766e;
     box-shadow: 0 5px 16px rgba(15, 23, 42, .3);
     rotate: -45deg;
     transition: transform .2s ease, filter .2s ease;
@@ -281,8 +260,5 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-  .preview-note {
-    display: none;
   }
 }
