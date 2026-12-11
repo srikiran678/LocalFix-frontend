@@ -270,7 +270,7 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
-  const locationMarkerRef = useRef<L.CircleMarker | null>(null);
+  const locationMarkerRef = useRef<L.Marker | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -317,7 +317,13 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
     const map = mapRef.current;
     if (!map) return;
     locationMarkerRef.current?.remove();
-    locationMarkerRef.current = L.circleMarker(userLocation, { radius: 8, color: "#ffffff", weight: 4, fillColor: "#2563EB", fillOpacity: 1 }).addTo(map).bindTooltip("Your location", { direction: "top", offset: [0, -8] });
+    const customerIcon = L.divIcon({
+      className: "customer-map-marker",
+      html: "<div><span>YOU</span></div>",
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+    });
+    locationMarkerRef.current = L.marker(userLocation, { icon: customerIcon, keyboard: true, title: "Your customer location", zIndexOffset: 1000 }).addTo(map).bindTooltip("Your location", { direction: "top", offset: [0, -22] });
     map.panTo(userLocation, { animate: true, duration: 0.5 });
   }, [userLocation]);
 
@@ -380,6 +386,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
       {locationState === "denied" && <p className="mx-auto mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-600 shadow">Location unavailable · showing Magunta Layout</p>}
     </div>
+    <div className="absolute left-4 top-[31%] z-30 rounded-xl bg-white/95 p-2.5 shadow-lg backdrop-blur-sm"><div className="flex items-center gap-2 text-[9px] font-semibold text-slate-600"><span className="grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-blue-600 text-[6px] font-bold text-white shadow">YOU</span>Customer</div><div className="mt-2 flex items-center gap-2 text-[9px] font-semibold text-slate-600"><span className="grid h-5 w-5 rotate-[-45deg] place-items-center rounded-[50%_50%_50%_20%] border-2 border-teal-700 bg-white"><i className="rotate-45 text-[7px] not-italic font-bold text-teal-700">RK</i></span>Technician</div></div>
     <div className="absolute right-4 top-[38%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(18, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom in">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom out">−</button><button onClick={locateUser} className={`grid h-11 w-11 place-items-center text-blue-600 ${locationState === "locating" ? "animate-pulse" : ""}`} aria-label="Use my precise location"><Icon name="location" size={19} /></button></div>
     <button onClick={() => { setScanning(true); window.setTimeout(() => setScanning(false), 1800); }} className="map-scan-button absolute bottom-[204px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/20"><span className={scanning ? "animate-spin" : ""}><Icon name="location" size={16} /></span>{scanning ? "Scanning Nellore…" : `Scan this area · ${filtered.length} found`}</button>
     <div className="map-sheet absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
