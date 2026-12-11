@@ -99,7 +99,7 @@ const techs = [
 
 function Logo({ compact = false }: { compact?: boolean }) {
   if (!compact) {
-    return <img src="/assets/localfix-logo.svg" alt="LocalFix" className="h-24 w-24 rounded-2xl object-contain" />;
+    return <img src="/assets/localfix-lockup.svg" alt="LocalFix" className="h-28 w-36 rounded-2xl object-contain" />;
   }
   return <div className="flex items-center gap-2.5"><img src="/assets/localfix-icon.svg" alt="" className="h-10 w-9 rounded-xl object-cover" /><span className="text-xl font-bold tracking-tight text-slate-900">LocalFix</span></div>;
 }
@@ -151,7 +151,7 @@ function Welcome({ go }: { go: (s: Screen) => void }) {
       <div className="relative mx-auto mb-10 grid aspect-square w-[86%] place-items-center overflow-hidden rounded-[38px] bg-teal-50">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[28px] border-white/50" />
         <div className="relative grid h-40 w-40 place-items-center rounded-full bg-white shadow-xl shadow-teal-900/10">
-          {slide === 0 && <><div className="avatar big">RK</div><span className="absolute bottom-4 right-2 grid h-10 w-10 place-items-center rounded-full bg-green-500 text-white ring-4 ring-white"><Icon name="check" /></span></>}
+          {slide === 0 && <div className="grid h-36 w-40 place-items-center rounded-[28px] bg-[#efebdb] shadow-lg"><Logo /></div>}
           {slide === 1 && <div className="w-28 rounded-2xl bg-white p-3 shadow-lg"><div className="mb-3 h-3 w-16 rounded bg-teal-100" /><div className="mb-2 h-2 w-full rounded bg-slate-100" /><div className="mb-4 h-2 w-3/4 rounded bg-slate-100" /><div className="h-8 rounded-lg bg-teal-700" /></div>}
           {slide === 2 && <div className="grid h-24 w-24 place-items-center rounded-full bg-teal-700 text-white shadow-xl"><Icon name="check" size={48} /></div>}
         </div>
@@ -282,7 +282,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
   return <div className="relative h-full overflow-hidden bg-[#dce9df]">
     <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><CleanMapLayout zoom={zoom} /></div>
     <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
-      <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-4 shadow-lg"><Icon name="search" size={19} className="text-slate-400" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
+      <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-3 shadow-lg"><img src="/assets/localfix-icon.svg" alt="LocalFix" className="h-7 w-6 rounded-md object-cover" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
     </div>
     <div className="absolute left-1/2 top-[43%] z-10 -translate-x-1/2 -translate-y-1/2">
