@@ -180,11 +180,40 @@ function Login({ go }: { go: (s: Screen) => void }) {
   const [otp, setOtp] = useState(false);
   const [phone, setPhone] = useState("98765 43210");
   const [code, setCode] = useState(["", "", "", ""]);
+  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   const phoneValid = phone.replace(/\D/g, "").length === 10;
   const otpValid = code.every((digit) => /^\d$/.test(digit));
+  const updateOtp = (index: number, value: string) => {
+    const digits = value.replace(/\D/g, "");
+    if (!digits) {
+      const next = [...code];
+      next[index] = "";
+      setCode(next);
+      return;
+    }
+    const next = [...code];
+    digits.slice(0, 4 - index).split("").forEach((digit, offset) => {
+      next[index + offset] = digit;
+    });
+    setCode(next);
+    const nextIndex = Math.min(index + digits.length, 3);
+    otpRefs.current[nextIndex]?.focus();
+    otpRefs.current[nextIndex]?.select();
+  };
+  const pasteOtp = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 4);
+    if (!digits) return;
+    const next = ["", "", "", ""];
+    digits.split("").forEach((digit, index) => {
+      next[index] = digit;
+    });
+    setCode(next);
+    const finalIndex = Math.min(digits.length, 4) - 1;
+    otpRefs.current[finalIndex]?.focus();
+  };
   return <div className="h-full bg-white"><Header title="" back={() => go("role")} /><div className="px-5 pt-6"><p className="eyebrow">WELCOME TO LOCALFIX</p><h1 className="mt-2 text-[28px] font-bold text-slate-900">{otp ? "Verify your number" : "Sign in to continue"}</h1><p className="mt-2 text-sm leading-6 text-slate-500">{otp ? "Enter the 4-digit code sent to +91 98765 43210" : "We'll send a one-time code to your phone."}</p>
     {!otp ? <><label className="field-label">Phone number</label><div className="field"><span className="border-r border-slate-200 pr-3 font-semibold">+91</span><input aria-label="Phone number" inputMode="tel" autoComplete="tel-national" maxLength={12} value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, ""))} /></div>{!phoneValid && <p className="mt-2 text-xs text-red-600">Enter a valid 10-digit mobile number.</p>}<div className="mt-5"><Button disabled={!phoneValid} onClick={() => setOtp(true)}>Send OTP</Button></div><div className="divider"><span>or continue with</span></div><Button variant="outline"><span className="text-lg font-bold text-blue-600">G</span> Google</Button></> :
-    <><div className="my-8 flex justify-between gap-3">{code.map((n, i) => <input key={i} aria-label={`OTP digit ${i + 1}`} inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"} maxLength={1} className="h-14 w-full rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold outline-none focus:border-teal-700" value={n} onChange={(e) => { const next = [...code]; next[i] = e.target.value.replace(/\D/g, "").slice(-1); setCode(next); }} />)}</div><Button disabled={!otpValid} onClick={() => go("location")}>Verify & continue</Button><p className="mt-3 text-center text-[11px] leading-5 text-slate-400">For this prototype, enter any four digits. Production verification must happen on the server.</p><button className="mt-3 w-full text-center text-sm font-semibold text-teal-700">Resend code in 00:24</button></>}
+    <><div className="my-8 flex justify-between gap-3" onPaste={(e) => { e.preventDefault(); pasteOtp(e.clipboardData.getData("text")); }}>{code.map((n, i) => <input key={i} ref={(element) => { otpRefs.current[i] = element; }} aria-label={`OTP digit ${i + 1}`} inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"} maxLength={i === 0 ? 4 : 1} className="h-14 w-full rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold outline-none focus:border-teal-700 focus:bg-white" value={n} onFocus={(e) => e.currentTarget.select()} onChange={(e) => updateOtp(i, e.target.value)} onKeyDown={(e) => { if (e.key === "Backspace" && !code[i] && i > 0) { otpRefs.current[i - 1]?.focus(); } if (e.key === "ArrowLeft" && i > 0) otpRefs.current[i - 1]?.focus(); if (e.key === "ArrowRight" && i < 3) otpRefs.current[i + 1]?.focus(); }} />)}</div><Button disabled={!otpValid} onClick={() => go("location")}>Verify & continue</Button><p className="mt-3 text-center text-[11px] leading-5 text-slate-400">For this prototype, enter any four digits. Production verification must happen on the server.</p><button className="mt-3 w-full text-center text-sm font-semibold text-teal-700">Resend code in 00:24</button></>}
     <p className="mt-8 text-center text-xs leading-5 text-slate-400">By continuing, you agree to LocalFix's <u>Terms of Service</u> and <u>Privacy Policy</u>.</p></div></div>;
 }
 
