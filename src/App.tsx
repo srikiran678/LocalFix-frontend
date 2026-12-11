@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 type Screen =
   | "welcome"
@@ -227,11 +229,11 @@ function TechnicianSkeleton() {
 }
 
 const mapTechnicians = [
-  { name: "Ravi Kumar", job: "Electrician", rating: "4.9", distance: "1.2 km", initials: "RK", x: 57, y: 38, available: true },
-  { name: "Suresh Babu", job: "Electrician", rating: "4.8", distance: "2.4 km", initials: "SB", x: 30, y: 52, available: true },
-  { name: "M. Lakshmi", job: "AC Repair", rating: "4.9", distance: "2.8 km", initials: "ML", x: 72, y: 59, available: true },
-  { name: "Imran Shaikh", job: "Plumber", rating: "4.7", distance: "3.1 km", initials: "IS", x: 44, y: 22, available: false },
-  { name: "Venkatesh N.", job: "Mechanic", rating: "4.8", distance: "4.2 km", initials: "VN", x: 81, y: 29, available: true },
+  { name: "Ravi Kumar", job: "Electrician", rating: "4.9", distance: "1.2 km", initials: "RK", lat: 14.4426, lng: 79.9865, available: true },
+  { name: "Suresh Babu", job: "Electrician", rating: "4.8", distance: "2.4 km", initials: "SB", lat: 14.4512, lng: 79.9778, available: true },
+  { name: "M. Lakshmi", job: "AC Repair", rating: "4.9", distance: "2.8 km", initials: "ML", lat: 14.4321, lng: 79.9965, available: true },
+  { name: "Imran Shaikh", job: "Plumber", rating: "4.7", distance: "3.1 km", initials: "IS", lat: 14.4607, lng: 79.9842, available: false },
+  { name: "Venkatesh N.", job: "Mechanic", rating: "4.8", distance: "4.2 km", initials: "VN", lat: 14.4384, lng: 80.0041, available: true },
 ];
 
 function CleanMapLayout({ zoom }: { zoom: number }) {
@@ -266,8 +268,54 @@ function CleanMapLayout({ zoom }: { zoom: number }) {
   </div>;
 }
 
+function PreciseNelloreMap({ technicians, selected, zoom, onSelect }: { technicians: typeof mapTechnicians; selected: number; zoom: number; onSelect: (index: number) => void }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+    const map = L.map(containerRef.current, { center: [14.4426, 79.9865], zoom, zoomControl: false, attributionControl: false, minZoom: 11, maxZoom: 18 });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 20,
+      attribution: "© OpenStreetMap contributors © CARTO",
+    }).addTo(map);
+    L.circleMarker([14.4426, 79.9865], { radius: 8, color: "#ffffff", weight: 4, fillColor: "#2563EB", fillOpacity: 1 }).addTo(map).bindTooltip("Your selected location", { direction: "top", offset: [0, -8] });
+    markersRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    window.setTimeout(() => map.invalidateSize(), 0);
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    mapRef.current?.setZoom(zoom);
+  }, [zoom]);
+
+  useEffect(() => {
+    const layer = markersRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+    technicians.forEach((tech, index) => {
+      const isSelected = index === selected;
+      const icon = L.divIcon({
+        className: "technician-map-marker",
+        html: `<div class="${isSelected ? "selected" : ""}"><span>${tech.initials}</span><i class="${tech.available ? "online" : ""}"></i></div>`,
+        iconSize: [isSelected ? 52 : 44, isSelected ? 52 : 44],
+        iconAnchor: [isSelected ? 26 : 22, isSelected ? 52 : 44],
+      });
+      L.marker([tech.lat, tech.lng], { icon, keyboard: true, title: `${tech.name}, ${tech.job}` }).on("click", () => onSelect(index)).addTo(layer);
+    });
+  }, [technicians, selected, onSelect]);
+
+  return <div ref={containerRef} className="absolute inset-0 z-0" aria-label="Interactive map of nearby technicians in Nellore" />;
+}
+
 function MapDiscovery({ go }: { go: (s: Screen) => void }) {
-  const [zoom, setZoom] = useState(13);
+  const [zoom, setZoom] = useState(14);
   const [service, setService] = useState("All");
   const [selected, setSelected] = useState(0);
   const [scanning, setScanning] = useState(true);
@@ -280,7 +328,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     window.setTimeout(() => setScanning(false), 1400);
   };
   return <div className="relative h-full overflow-hidden bg-[#dce9df]">
-    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><CleanMapLayout zoom={zoom} /></div>
+    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><PreciseNelloreMap technicians={filtered} selected={selected} zoom={zoom} onSelect={(index) => { setSelected(index); setScanning(false); }} /></div>
     <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
       <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-3 shadow-lg"><img src="/assets/localfix-icon.svg" alt="LocalFix" className="h-7 w-6 rounded-md object-cover" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
@@ -290,13 +338,12 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
       <span className="relative grid h-16 w-16 place-items-center rounded-full bg-blue-500/15 ring-1 ring-blue-500/25"><span className="h-5 w-5 rounded-full border-[4px] border-white bg-blue-600 shadow-lg" /></span>
       <span className="absolute left-1/2 top-[70px] -translate-x-1/2 whitespace-nowrap rounded-lg bg-white/90 px-2 py-1 text-[9px] font-bold text-blue-700 shadow">You are here</span>
     </div>
-    {filtered.map((t, i) => <button key={t.name} onClick={() => { setSelected(i); setScanning(false); }} className={`map-pin absolute z-20 ${selected === i ? "active" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%` }}><span>{t.initials}</span><i className={t.available ? "bg-green-500" : "bg-slate-400"} /></button>)}
-    <div className="absolute right-4 top-[42%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(15, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center text-xl font-semibold">−</button></div>
+    <div className="absolute right-4 top-[42%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(18, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom in">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center text-xl font-semibold" aria-label="Zoom out">−</button></div>
     <button onClick={() => { setScanning(true); window.setTimeout(() => setScanning(false), 1800); }} className="map-scan-button absolute bottom-[204px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/20"><span className={scanning ? "animate-spin" : ""}><Icon name="location" size={16} /></span>{scanning ? "Scanning Nellore…" : `Scan this area · ${filtered.length} found`}</button>
     <div className="map-sheet absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
       {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
-      <p className="mt-3 text-center text-[8px] text-slate-400">Illustrated map layout · Nellore service area</p>
+      <p className="mt-3 text-center text-[8px] text-slate-400">Map © OpenStreetMap contributors · © CARTO</p>
     </div>
   </div>;
 }
