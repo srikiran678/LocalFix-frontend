@@ -8,6 +8,7 @@ type Screen =
   | "home"
   | "services"
   | "technicians"
+  | "map"
   | "technician"
   | "booking"
   | "confirmed"
@@ -173,7 +174,7 @@ function Home({ go }: { go: (s: Screen) => void }) {
   return <div className="flex h-full flex-col bg-[#F8FAFC]"><div className="flex-1 overflow-y-auto">
     <div className="rounded-b-[28px] bg-white px-5 pb-5"><div className="flex items-center justify-between pt-3"><div><p className="text-xs text-slate-500">Good morning,</p><h1 className="text-xl font-bold text-slate-900">Ananya <span className="text-lg">👋</span></h1></div><button onClick={() => go("notifications")} className="tap relative"><Icon name="bell" /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" /></button></div><button className="mb-4 mt-3 flex items-center gap-1.5 text-xs font-semibold text-teal-700"><Icon name="location" size={15} /> Magunta Layout, Nellore <Icon name="chevron" size={14} /></button><SearchBar onClick={() => go("services")} /></div>
     <main className="px-5 pb-7 pt-6"><SectionTitle title="What do you need?" action="See all" onClick={() => go("services")} /><div className="mt-4 grid grid-cols-5 gap-x-2 gap-y-5">{categories.slice(0, 10).map((c) => <button key={c.name} onClick={() => go("technicians")} className="flex min-w-0 flex-col items-center gap-2"><span className={`grid h-12 w-12 place-items-center rounded-2xl text-lg font-bold ${c.tone}`}>{c.icon}</span><span className="text-center text-[10px] font-medium leading-tight text-slate-600">{c.name}</span></button>)}</div>
-      <button className="relative mt-7 w-full overflow-hidden rounded-[20px] bg-teal-800 p-5 text-left text-white shadow-lg shadow-teal-900/10"><div className="relative z-10 w-3/4"><span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold">QUICK HELP</span><h3 className="mt-3 text-lg font-bold">Not sure what service to pick?</h3><p className="mt-1 text-xs leading-5 text-teal-100">Tell us the issue and we'll guide you.</p></div><div className="absolute -bottom-8 -right-5 h-32 w-32 rounded-full bg-teal-600" /><Icon name="tools" size={48} className="absolute bottom-5 right-5 text-white/90" /></button>
+      <button onClick={() => go("map")} className="relative mt-7 w-full overflow-hidden rounded-[20px] bg-teal-800 p-5 text-left text-white shadow-lg shadow-teal-900/10"><div className="relative z-10 w-3/4"><span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold">LIVE NEARBY</span><h3 className="mt-3 text-lg font-bold">Scan for professionals near you</h3><p className="mt-1 text-xs leading-5 text-teal-100">Explore available technicians across Nellore.</p></div><div className="absolute -bottom-8 -right-5 h-32 w-32 rounded-full bg-teal-600" /><Icon name="location" size={48} className="absolute bottom-5 right-5 text-white/90" /></button>
       <SectionTitle title="Top professionals nearby" action="View all" onClick={() => go("technicians")} className="mt-7" /><div className="mt-4 flex gap-3 overflow-x-auto pb-2">{techs.slice(0, 2).map((t) => <button key={t.name} onClick={() => go("technician")} className="min-w-[250px] rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm"><div className="flex gap-3"><Avatar initials={t.photo} /><div><b className="block text-sm text-slate-900">{t.name}</b><span className="text-xs text-slate-500">{t.job} · {t.exp}</span><Rating value={t.rating} /></div></div><div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span className="font-medium text-green-600">● Available today</span><span className="text-slate-500">{t.distance}</span></div></button>)}</div>
       <SectionTitle title="Recent booking" action="Track" onClick={() => go("bookings")} className="mt-6" /><div className="mt-4 rounded-2xl bg-white p-4 shadow-sm"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-50 text-amber-700"><Icon name="bolt" /></span><div className="flex-1"><b className="block text-sm">Switchboard repair</b><span className="text-xs text-slate-500">Tomorrow, 10:30 AM</span></div><Badge text="Accepted" tone="green" /></div></div>
     </main></div><BottomNav active="home" go={go} /></div>;
@@ -194,7 +195,77 @@ function Services({ go }: { go: (s: Screen) => void }) {
 }
 
 function Technicians({ go }: { go: (s: Screen) => void }) {
-  return <div className="h-full bg-[#F8FAFC]"><Header title="Electricians" back={() => go("home")} right={<button className="tap"><Icon name="filter" /></button>} /><div className="px-4 py-4"><SearchBar placeholder="Search by name or service" /><div className="no-scrollbar my-4 flex gap-2 overflow-x-auto"><button className="chip active">Available now</button><button className="chip">Within 3 km</button><button className="chip">Top rated</button><button className="chip">Price</button></div><div className="mb-3 flex items-center justify-between"><span className="text-xs text-slate-500">18 professionals found</span><button className="text-xs font-semibold text-teal-700">Sort: Recommended⌄</button></div><div className="space-y-3">{techs.map((t) => <button key={t.name} onClick={() => go("technician")} className="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm"><div className="flex gap-3"><div className="relative"><Avatar initials={t.photo} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${t.available ? "bg-green-500" : "bg-slate-300"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{t.name}</b><Icon name="shield" size={15} className="text-teal-700" /></div><span className="text-xs text-slate-500">{t.job} · {t.exp}</span><div className="mt-2 flex items-center gap-3 text-[11px]"><span className="flex items-center gap-1 font-semibold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {t.rating} <i className="font-normal not-italic text-slate-400">({t.reviews})</i></span><span className="text-slate-500">{t.distance}</span></div></div><Icon name="chevron" size={18} className="text-slate-300" /></div><div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className={`text-xs font-medium ${t.available ? "text-green-600" : "text-slate-400"}`}>{t.available ? "Available today" : "Next available tomorrow"}</span><span className="text-xs text-slate-500">Starts at <b className="text-slate-900">{t.price}</b></span></div></button>)}</div></div></div>;
+  return <div className="h-full bg-[#F8FAFC]"><Header title="Electricians" back={() => go("home")} right={<button onClick={() => go("map")} className="flex items-center gap-1.5 rounded-xl bg-teal-50 px-3 py-2 text-xs font-bold text-teal-700"><Icon name="location" size={16} /> Map</button>} /><div className="px-4 py-4"><SearchBar placeholder="Search by name or service" /><div className="no-scrollbar my-4 flex gap-2 overflow-x-auto"><button className="chip active">Available now</button><button className="chip">Within 3 km</button><button className="chip">Top rated</button><button className="chip">Price</button></div><div className="mb-3 flex items-center justify-between"><span className="text-xs text-slate-500">18 professionals found</span><button className="text-xs font-semibold text-teal-700">Sort: Recommended⌄</button></div><div className="space-y-3">{techs.map((t) => <button key={t.name} onClick={() => go("technician")} className="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm"><div className="flex gap-3"><div className="relative"><Avatar initials={t.photo} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${t.available ? "bg-green-500" : "bg-slate-300"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{t.name}</b><Icon name="shield" size={15} className="text-teal-700" /></div><span className="text-xs text-slate-500">{t.job} · {t.exp}</span><div className="mt-2 flex items-center gap-3 text-[11px]"><span className="flex items-center gap-1 font-semibold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {t.rating} <i className="font-normal not-italic text-slate-400">({t.reviews})</i></span><span className="text-slate-500">{t.distance}</span></div></div><Icon name="chevron" size={18} className="text-slate-300" /></div><div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className={`text-xs font-medium ${t.available ? "text-green-600" : "text-slate-400"}`}>{t.available ? "Available today" : "Next available tomorrow"}</span><span className="text-xs text-slate-500">Starts at <b className="text-slate-900">{t.price}</b></span></div></button>)}</div></div></div>;
+}
+
+const mapTechnicians = [
+  { name: "Ravi Kumar", job: "Electrician", rating: "4.9", distance: "1.2 km", initials: "RK", x: 57, y: 38, available: true },
+  { name: "Suresh Babu", job: "Electrician", rating: "4.8", distance: "2.4 km", initials: "SB", x: 30, y: 52, available: true },
+  { name: "M. Lakshmi", job: "AC Repair", rating: "4.9", distance: "2.8 km", initials: "ML", x: 72, y: 59, available: true },
+  { name: "Imran Shaikh", job: "Plumber", rating: "4.7", distance: "3.1 km", initials: "IS", x: 44, y: 22, available: false },
+  { name: "Venkatesh N.", job: "Mechanic", rating: "4.8", distance: "4.2 km", initials: "VN", x: 81, y: 29, available: true },
+];
+
+function lonToTile(lon: number, zoom: number) {
+  return ((lon + 180) / 360) * 2 ** zoom;
+}
+
+function latToTile(lat: number, zoom: number) {
+  const rad = (lat * Math.PI) / 180;
+  return ((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2) * 2 ** zoom;
+}
+
+function TerrainTiles({ zoom }: { zoom: number }) {
+  const centerX = lonToTile(79.9865, zoom);
+  const centerY = latToTile(14.4426, zoom);
+  const baseX = Math.floor(centerX) - 2;
+  const baseY = Math.floor(centerY) - 3;
+  const offsetX = (centerX - Math.floor(centerX)) * 256;
+  const offsetY = (centerY - Math.floor(centerY)) * 256;
+  const tiles = [];
+  for (let y = 0; y < 7; y++) {
+    for (let x = 0; x < 5; x++) {
+      const tileX = baseX + x;
+      const tileY = baseY + y;
+      tiles.push(<img key={`${tileX}-${tileY}`} src={`https://a.tile.opentopomap.org/${zoom}/${tileX}/${tileY}.png`} alt="" draggable={false} className="absolute h-64 w-64 max-w-none select-none" style={{ left: x * 256 - 512 - offsetX + 195, top: y * 256 - 768 - offsetY + 310 }} />);
+    }
+  }
+  return <>{tiles}</>;
+}
+
+function MapDiscovery({ go }: { go: (s: Screen) => void }) {
+  const [zoom, setZoom] = useState(13);
+  const [service, setService] = useState("All");
+  const [selected, setSelected] = useState(0);
+  const [scanning, setScanning] = useState(true);
+  const filtered = mapTechnicians.filter((t) => service === "All" || t.job === service);
+  const active = filtered[selected] || filtered[0];
+  const selectService = (value: string) => {
+    setService(value);
+    setSelected(0);
+    setScanning(true);
+    window.setTimeout(() => setScanning(false), 1400);
+  };
+  return <div className="relative h-full overflow-hidden bg-[#dce9df]">
+    <div className="absolute inset-0 overflow-hidden bg-[#dce9df]"><TerrainTiles zoom={zoom} /><div className="absolute inset-0 bg-teal-950/5" /></div>
+    <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
+      <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-4 shadow-lg"><Icon name="search" size={19} className="text-slate-400" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
+      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
+    </div>
+    <div className="absolute left-1/2 top-[43%] z-10 -translate-x-1/2 -translate-y-1/2">
+      {scanning && <><span className="map-radar one" /><span className="map-radar two" /></>}
+      <span className="relative grid h-16 w-16 place-items-center rounded-full bg-blue-500/15 ring-1 ring-blue-500/25"><span className="h-5 w-5 rounded-full border-[4px] border-white bg-blue-600 shadow-lg" /></span>
+      <span className="absolute left-1/2 top-[70px] -translate-x-1/2 whitespace-nowrap rounded-lg bg-white/90 px-2 py-1 text-[9px] font-bold text-blue-700 shadow">You are here</span>
+    </div>
+    {filtered.map((t, i) => <button key={t.name} onClick={() => { setSelected(i); setScanning(false); }} className={`map-pin absolute z-20 ${selected === i ? "active" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%` }}><span>{t.initials}</span><i className={t.available ? "bg-green-500" : "bg-slate-400"} /></button>)}
+    <div className="absolute right-4 top-[42%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(15, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center text-xl font-semibold">−</button></div>
+    <button onClick={() => { setScanning(true); window.setTimeout(() => setScanning(false), 1800); }} className="absolute bottom-[204px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/20"><span className={scanning ? "animate-spin" : ""}><Icon name="location" size={16} /></span>{scanning ? "Scanning Nellore…" : `Scan this area · ${filtered.length} found`}</button>
+    <div className="absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
+      <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
+      {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
+      <p className="mt-3 text-center text-[8px] text-slate-400">Terrain map © OpenTopoMap contributors · Map data © OpenStreetMap</p>
+    </div>
+  </div>;
 }
 
 function Technician({ go }: { go: (s: Screen) => void }) {
@@ -272,7 +343,7 @@ export default function App() {
   const [role, setRole] = useState<"customer" | "tech">("customer");
   const go = (s: Screen) => setScreen(s);
   const screens: Record<Screen, React.ReactNode> = {
-    welcome: <Welcome go={go} />, role: <Role go={go} setRole={setRole} />, login: <Login go={go} />, location: <Location go={go} />, home: <Home go={go} />, services: <Services go={go} />, technicians: <Technicians go={go} />, technician: <Technician go={go} />, booking: <Booking go={go} />, confirmed: <Confirmed go={go} />, bookings: <Bookings go={go} />, notifications: <Notifications go={go} tech={role === "tech"} />, profile: <Profile go={go} tech={role === "tech"} setRole={setRole} />, "tech-register": <TechRegister go={go} />, verification: <Verification go={go} />, "tech-dashboard": <TechDashboard go={go} />, requests: <Requests go={go} />, jobs: <Jobs go={go} />,
+    welcome: <Welcome go={go} />, role: <Role go={go} setRole={setRole} />, login: <Login go={go} />, location: <Location go={go} />, home: <Home go={go} />, services: <Services go={go} />, technicians: <Technicians go={go} />, map: <MapDiscovery go={go} />, technician: <Technician go={go} />, booking: <Booking go={go} />, confirmed: <Confirmed go={go} />, bookings: <Bookings go={go} />, notifications: <Notifications go={go} tech={role === "tech"} />, profile: <Profile go={go} tech={role === "tech"} setRole={setRole} />, "tech-register": <TechRegister go={go} />, verification: <Verification go={go} />, "tech-dashboard": <TechDashboard go={go} />, requests: <Requests go={go} />, jobs: <Jobs go={go} />,
   };
   return <main className="app-stage"><div className="phone-shell"><StatusBar />{screens[screen]}</div><aside className="preview-note"><Logo compact /><h2>Local services.<br />Done right.</h2><p>An interactive product preview for customers and technicians in Nellore.</p><div className="mt-8 flex items-center gap-2 text-sm font-semibold text-teal-800"><span className="h-2 w-2 rounded-full bg-green-500" /> Prototype ready to explore</div></aside></main>;
 }
