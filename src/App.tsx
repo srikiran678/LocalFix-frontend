@@ -228,31 +228,36 @@ const mapTechnicians = [
   { name: "Venkatesh N.", job: "Mechanic", rating: "4.8", distance: "4.2 km", initials: "VN", x: 81, y: 29, available: true },
 ];
 
-function lonToTile(lon: number, zoom: number) {
-  return ((lon + 180) / 360) * 2 ** zoom;
-}
-
-function latToTile(lat: number, zoom: number) {
-  const rad = (lat * Math.PI) / 180;
-  return ((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2) * 2 ** zoom;
-}
-
-function TerrainTiles({ zoom }: { zoom: number }) {
-  const centerX = lonToTile(79.9865, zoom);
-  const centerY = latToTile(14.4426, zoom);
-  const baseX = Math.floor(centerX) - 2;
-  const baseY = Math.floor(centerY) - 3;
-  const offsetX = (centerX - Math.floor(centerX)) * 256;
-  const offsetY = (centerY - Math.floor(centerY)) * 256;
-  const tiles = [];
-  for (let y = 0; y < 7; y++) {
-    for (let x = 0; x < 5; x++) {
-      const tileX = baseX + x;
-      const tileY = baseY + y;
-      tiles.push(<img key={`${tileX}-${tileY}`} src={`https://a.basemaps.cartocdn.com/light_all/${zoom}/${tileX}/${tileY}.png`} alt="" draggable={false} className="absolute h-64 w-64 max-w-none select-none" style={{ left: x * 256 - 512 - offsetX + 195, top: y * 256 - 768 - offsetY + 310 }} />);
-    }
-  }
-  return <>{tiles}</>;
+function CleanMapLayout({ zoom }: { zoom: number }) {
+  const scale = 1 + (zoom - 13) * 0.08;
+  const roads = [
+    { left: "-8%", top: "18%", width: "118%", rotate: 12, major: true },
+    { left: "-14%", top: "44%", width: "128%", rotate: -9, major: true },
+    { left: "-6%", top: "69%", width: "116%", rotate: 6, major: false },
+    { left: "8%", top: "31%", width: "92%", rotate: 74, major: true },
+    { left: "37%", top: "25%", width: "85%", rotate: 88, major: false },
+    { left: "61%", top: "20%", width: "88%", rotate: 102, major: true },
+    { left: "-12%", top: "57%", width: "74%", rotate: 32, major: false },
+    { left: "42%", top: "52%", width: "75%", rotate: -34, major: false },
+    { left: "4%", top: "82%", width: "108%", rotate: -16, major: false },
+  ];
+  const streets = Array.from({ length: 18 }, (_, i) => ({
+    left: `${-12 + (i % 6) * 22}%`,
+    top: `${12 + Math.floor(i / 6) * 28}%`,
+    rotate: i % 2 === 0 ? 18 : 96,
+  }));
+  return <div className="clean-map" style={{ transform: `scale(${scale})` }} aria-hidden="true">
+    <div className="map-water" />
+    <div className="map-park park-one" />
+    <div className="map-park park-two" />
+    {streets.map((street, i) => <span key={`street-${i}`} className="map-street" style={{ left: street.left, top: street.top, rotate: `${street.rotate}deg` }} />)}
+    {roads.map((road, i) => <span key={`road-${i}`} className={road.major ? "map-road major" : "map-road"} style={{ left: road.left, top: road.top, width: road.width, rotate: `${road.rotate}deg` }} />)}
+    <span className="map-label city">Nellore</span>
+    <span className="map-label magunta">Magunta Layout</span>
+    <span className="map-label vedayapalem">Vedayapalem</span>
+    <span className="map-label mini">Dargamitta</span>
+    <span className="map-label road-label">Grand Trunk Road</span>
+  </div>;
 }
 
 function MapDiscovery({ go }: { go: (s: Screen) => void }) {
@@ -269,7 +274,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     window.setTimeout(() => setScanning(false), 1400);
   };
   return <div className="relative h-full overflow-hidden bg-[#dce9df]">
-    <div className="absolute inset-0 overflow-hidden bg-[#dce9df]"><TerrainTiles zoom={zoom} /><div className="absolute inset-0 bg-teal-950/5" /></div>
+    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><CleanMapLayout zoom={zoom} /></div>
     <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
       <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-4 shadow-lg"><Icon name="search" size={19} className="text-slate-400" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
@@ -285,7 +290,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     <div className="absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
       {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
-      <p className="mt-3 text-center text-[8px] text-slate-400">Map © OpenStreetMap contributors · © CARTO</p>
+      <p className="mt-3 text-center text-[8px] text-slate-400">Illustrated map layout · Nellore service area</p>
     </div>
   </div>;
 }
