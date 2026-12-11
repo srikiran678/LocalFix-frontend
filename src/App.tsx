@@ -276,11 +276,18 @@ function PreciseNelloreMap({ technicians, selected, zoom, onSelect }: { technici
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, { center: [14.4426, 79.9865], zoom, zoomControl: false, attributionControl: false, minZoom: 11, maxZoom: 18 });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 20,
-      attribution: "© OpenStreetMap contributors © CARTO",
-    }).addTo(map);
+    const mapTilerKey = import.meta.env.VITE_MAPTILER_API_KEY?.trim();
+    const tiles = mapTilerKey
+      ? L.tileLayer(`https://api.maptiler.com/maps/streets-v2-light/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`, {
+          maxZoom: 20,
+          attribution: "© MapTiler © OpenStreetMap contributors",
+        })
+      : L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 20,
+          attribution: "© OpenStreetMap contributors © CARTO",
+        });
+    tiles.addTo(map);
     L.circleMarker([14.4426, 79.9865], { radius: 8, color: "#ffffff", weight: 4, fillColor: "#2563EB", fillOpacity: 1 }).addTo(map).bindTooltip("Your selected location", { direction: "top", offset: [0, -8] });
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -343,7 +350,7 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
     <div className="map-sheet absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
       {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
-      <p className="mt-3 text-center text-[8px] text-slate-400">Map © OpenStreetMap contributors · © CARTO</p>
+      <p className="mt-3 text-center text-[8px] text-slate-400">{import.meta.env.VITE_MAPTILER_API_KEY ? "Map © MapTiler · © OpenStreetMap contributors" : "Map © OpenStreetMap contributors · © CARTO"}</p>
     </div>
   </div>;
 }
