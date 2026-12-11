@@ -270,6 +270,7 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
+  const userMarkerRef = useRef<L.CircleMarker | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -315,6 +316,14 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    userMarkerRef.current?.remove();
+    userMarkerRef.current = L.circleMarker(userLocation, {
+      radius: 7,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#DC2626",
+      fillOpacity: 1,
+    }).addTo(map).bindTooltip("Your location", { direction: "top", offset: [0, -8] });
     map.panTo(userLocation, { animate: true, duration: 0.5 });
   }, [userLocation]);
 
