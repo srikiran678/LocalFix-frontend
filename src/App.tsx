@@ -270,7 +270,6 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
-  const locationMarkerRef = useRef<L.Marker | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -316,14 +315,6 @@ function PreciseNelloreMap({ technicians, selected, zoom, userLocation, onSelect
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    locationMarkerRef.current?.remove();
-    const customerIcon = L.divIcon({
-      className: "customer-map-marker",
-      html: "<div><span>YOU</span></div>",
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-    });
-    locationMarkerRef.current = L.marker(userLocation, { icon: customerIcon, keyboard: true, title: "Your customer location", zIndexOffset: 1000 }).addTo(map).bindTooltip("Your location", { direction: "top", offset: [0, -22] });
     map.panTo(userLocation, { animate: true, duration: 0.5 });
   }, [userLocation]);
 
@@ -350,7 +341,6 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
   const [zoom, setZoom] = useState(14);
   const [service, setService] = useState("All");
   const [selected, setSelected] = useState(0);
-  const [scanning, setScanning] = useState(true);
   const [userLocation, setUserLocation] = useState<[number, number]>([14.4378, 79.985]);
   const [locationState, setLocationState] = useState<"idle" | "locating" | "denied">("idle");
   const filtered = mapTechnicians
@@ -376,19 +366,15 @@ function MapDiscovery({ go }: { go: (s: Screen) => void }) {
   const selectService = (value: string) => {
     setService(value);
     setSelected(0);
-    setScanning(true);
-    window.setTimeout(() => setScanning(false), 1400);
   };
   return <div className="relative h-full overflow-hidden bg-[#dce9df]">
-    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><PreciseNelloreMap technicians={filtered} selected={selected} zoom={zoom} userLocation={userLocation} onSelect={(index) => { setSelected(index); setScanning(false); }} /></div>
+    <div className="absolute inset-0 overflow-hidden bg-[#f4f7f6]"><PreciseNelloreMap technicians={filtered} selected={selected} zoom={zoom} userLocation={userLocation} onSelect={setSelected} /></div>
     <div className="absolute left-0 right-0 top-0 z-30 px-4 pt-3">
-      <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-3 shadow-lg"><img src="/assets/localfix-icon.svg" alt="LocalFix" className="h-7 w-6 rounded-md object-cover" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => setScanning(true)} className="text-teal-700"><Icon name="filter" size={19} /></button></div></div>
+      <div className="flex items-center gap-3"><button onClick={() => go("technicians")} className="tap shrink-0 bg-white shadow-lg"><Icon name="back" /></button><div className="flex h-12 flex-1 items-center gap-2 rounded-2xl bg-white px-3 shadow-lg"><img src="/assets/localfix-icon.svg" alt="LocalFix" className="h-7 w-6 rounded-md object-cover" /><input className="w-full bg-transparent text-sm outline-none" placeholder="Search technicians in Nellore" /><button onClick={() => selectService("All")} className="text-teal-700" aria-label="Reset service filters"><Icon name="filter" size={19} /></button></div></div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">{["All", "Electrician", "Plumber", "AC Repair", "Mechanic"].map((x) => <button key={x} onClick={() => selectService(x)} className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold shadow-md ${service === x ? "bg-teal-700 text-white" : "bg-white text-slate-700"}`}>{x}</button>)}</div>
       {locationState === "denied" && <p className="mx-auto mt-2 w-fit rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-600 shadow">Location unavailable · showing Magunta Layout</p>}
     </div>
-    <div className="absolute left-4 top-[31%] z-30 rounded-xl bg-white/95 p-2.5 shadow-lg backdrop-blur-sm"><div className="flex items-center gap-2 text-[9px] font-semibold text-slate-600"><span className="grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-blue-600 text-[6px] font-bold text-white shadow">YOU</span>Customer</div><div className="mt-2 flex items-center gap-2 text-[9px] font-semibold text-slate-600"><span className="grid h-5 w-5 rotate-[-45deg] place-items-center rounded-[50%_50%_50%_20%] border-2 border-teal-700 bg-white"><i className="rotate-45 text-[7px] not-italic font-bold text-teal-700">RK</i></span>Technician</div></div>
     <div className="absolute right-4 top-[38%] z-30 overflow-hidden rounded-xl bg-white shadow-lg"><button onClick={() => setZoom(Math.min(18, zoom + 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom in">+</button><button onClick={() => setZoom(Math.max(11, zoom - 1))} className="grid h-11 w-11 place-items-center border-b border-slate-100 text-xl font-semibold" aria-label="Zoom out">−</button><button onClick={locateUser} className={`grid h-11 w-11 place-items-center text-blue-600 ${locationState === "locating" ? "animate-pulse" : ""}`} aria-label="Use my precise location"><Icon name="location" size={19} /></button></div>
-    <button onClick={() => { setScanning(true); window.setTimeout(() => setScanning(false), 1800); }} className="map-scan-button absolute bottom-[204px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/20"><span className={scanning ? "animate-spin" : ""}><Icon name="location" size={16} /></span>{scanning ? "Scanning Nellore…" : `Scan this area · ${filtered.length} found`}</button>
     <div className="map-sheet absolute bottom-0 left-0 right-0 z-30 rounded-t-[28px] bg-white px-5 pb-5 pt-3 shadow-[0_-10px_40px_rgba(15,23,42,.16)]">
       <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
       {active ? <><div className="flex items-center gap-3"><div className="relative"><Avatar initials={active.initials} /><span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${active.available ? "bg-green-500" : "bg-slate-400"}`} /></div><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><b className="truncate text-sm">{active.name}</b><Icon name="shield" size={14} className="text-teal-700" /></div><p className="text-xs text-slate-500">{active.job} · {active.distance} away</p><span className="mt-1 flex items-center gap-1 text-[11px] font-bold"><Icon name="star" size={12} className="fill-amber-400 stroke-amber-400" /> {active.rating} <i className={`ml-2 font-medium not-italic ${active.available ? "text-green-600" : "text-slate-400"}`}>{active.available ? "Available now" : "Unavailable"}</i></span></div><button onClick={() => go("technician")} className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-700"><Icon name="chevron" /></button></div><div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-3"><Button variant="outline" icon="phone">Call</Button><Button onClick={() => go("technician")}>View profile</Button></div></> : <Empty title="No professionals found" body="Try another service or scan a wider area." />}
