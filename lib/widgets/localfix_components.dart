@@ -92,20 +92,15 @@ class LocalFixHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-            )
-          else if (title.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.only(right: 10),
-              child: LocalFixLogo(compact: true),
             ),
-          if (onBack != null && title.isNotEmpty) ...[
-            const SizedBox(width: 6),
+          if (title.isNotEmpty) ...[
+            if (onBack != null) const SizedBox(width: 6),
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
               child: SvgPicture.asset(
                 'assets/images/localfix-icon.svg',
-                width: 24,
-                height: 28,
+                width: 28,
+                height: 32,
                 fit: BoxFit.cover,
               ),
             ),
