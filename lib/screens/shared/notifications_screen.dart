@@ -15,7 +15,7 @@ class NotificationsScreen extends StatelessWidget {
     final items = state.activeNotifications;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -39,16 +39,81 @@ class NotificationsScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text(
+                child: Text(
                   'Mark all read',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.tealPrimary,
+                    color: AppColors.accentTeal(context),
                   ),
                 ),
               ),
             ),
+            if (!state.notificationPermissionGranted)
+              Container(
+                margin: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.softTealBg(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.tealBorder.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.notifications_active_outlined,
+                          size: 18,
+                          color: AppColors.accentTeal(context),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Turn on booking & job alerts',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Allow notifications so you immediately know when technicians respond, arrive, or finish a job.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: AppColors.muted(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    LocalFixButton(
+                      label: 'Allow notifications',
+                      icon: Icons.notifications_none_rounded,
+                      onPressed: () async {
+                        final granted =
+                            await state.requestNotificationPermission();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              granted
+                                  ? 'Notification alerts enabled!'
+                                  : 'Tap Notification preferences in Profile to allow alerts.',
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               child: items.isEmpty
                   ? const Center(
@@ -62,13 +127,13 @@ class NotificationsScreen extends StatelessWidget {
                   : ListView(
                       padding: const EdgeInsets.all(20),
                       children: [
-                        const Text(
+                        Text(
                           'RECENT',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.0,
-                            color: AppColors.slate400,
+                            color: AppColors.muted(context),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -76,7 +141,7 @@ class NotificationsScreen extends StatelessWidget {
                     (n) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Material(
-                        color: Colors.white,
+                        color: AppColors.card(context),
                         borderRadius: BorderRadius.circular(16),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
@@ -107,27 +172,27 @@ class NotificationsScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         n.title,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.slate900,
+                                          color: AppColors.ink(context),
                                         ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         n.body,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           height: 1.45,
-                                          color: AppColors.slate500,
+                                          color: AppColors.muted(context),
                                         ),
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
                                         n.timeAgo,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
-                                          color: AppColors.slate400,
+                                          color: AppColors.muted(context),
                                         ),
                                       ),
                                     ],

@@ -21,6 +21,42 @@ class AppColors {
   static const Color indigoSoft = Color(0xFFEEF2FF);
   static const Color indigo700 = Color(0xFF4338CA);
 
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bg(BuildContext context) =>
+      isDark(context) ? const Color(0xFF0B1220) : background;
+
+  static Color card(BuildContext context) =>
+      isDark(context) ? const Color(0xFF131C2E) : surface;
+
+  static Color cardSoft(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1A253B) : slate50;
+
+  static Color header(BuildContext context) =>
+      isDark(context) ? const Color(0xFF10192A) : Colors.white;
+
+  static Color ink(BuildContext context) =>
+      isDark(context) ? const Color(0xFFF1F5F9) : slate900;
+
+  static Color secondaryText(BuildContext context) =>
+      isDark(context) ? const Color(0xFFCBD5E1) : slate600;
+
+  static Color muted(BuildContext context) =>
+      isDark(context) ? const Color(0xFF94A3B8) : slate500;
+
+  static Color border(BuildContext context) =>
+      isDark(context) ? const Color(0xFF24324B) : slate200;
+
+  static Color dividerColor(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1E293B) : slate100;
+
+  static Color accentTeal(BuildContext context) =>
+      isDark(context) ? const Color(0xFF2DD4BF) : tealPrimary;
+
+  static Color softTealBg(BuildContext context) =>
+      isDark(context) ? const Color(0xFF103737) : tealSoft;
+
   static const Color slate900 = Color(0xFF0F172A);
   static const Color slate800 = Color(0xFF1E293B);
   static const Color slate700 = Color(0xFF334155);
@@ -113,6 +149,59 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.slate100,
+        thickness: 1,
+        space: 1,
+      ),
+    );
+  }
+
+  static ThemeData get dark {
+    const bgDark = Color(0xFF0B1220);
+    const surfaceDark = Color(0xFF131C2E);
+    const primaryDark = Color(0xFF2DD4BF);
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primaryDark,
+        brightness: Brightness.dark,
+        primary: primaryDark,
+        onPrimary: const Color(0xFF042F2E),
+        secondary: AppColors.tealBright,
+        surface: surfaceDark,
+        onSurface: const Color(0xFFF1F5F9),
+        error: const Color(0xFFF87171),
+      ),
+      scaffoldBackgroundColor: bgDark,
+      fontFamily: 'Inter',
+    );
+
+    return base.copyWith(
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF10192A),
+        foregroundColor: Color(0xFFF1F5F9),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      cardColor: surfaceDark,
+      dialogTheme: const DialogThemeData(
+        backgroundColor: surfaceDark,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: surfaceDark,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: const Color(0xFF1E293B),
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFF1E293B),
         thickness: 1,
         space: 1,
       ),

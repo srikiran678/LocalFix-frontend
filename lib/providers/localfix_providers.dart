@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/location/location_service.dart';
+import '../core/notifications/notification_permission_service.dart';
 import '../core/supabase/supabase_client_provider.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/bookings/data/booking_repository.dart';
@@ -48,6 +49,11 @@ final locationServiceProvider = Provider<LocationService>(
   (ref) => LocationService(),
 );
 
+final notificationPermissionServiceProvider =
+    Provider<NotificationPermissionService>(
+  (ref) => NotificationPermissionService(),
+);
+
 /// Override in tests if `skipInitialSplash: true` is desired.
 final skipInitialSplashProvider = Provider<bool>((ref) => false);
 
@@ -56,6 +62,8 @@ final localFixStateProvider = Provider<LocalFixState>((ref) {
     skipInitialSplash: ref.watch(skipInitialSplashProvider),
     supabaseClient: ref.watch(supabaseClientProvider),
     locationService: ref.read(locationServiceProvider),
+    notificationPermissionService:
+        ref.read(notificationPermissionServiceProvider),
     authRepository: ref.read(authRepositoryProvider),
     profileRepository: ref.read(profileRepositoryProvider),
     technicianRepository: ref.read(technicianRepositoryProvider),

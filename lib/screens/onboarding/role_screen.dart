@@ -13,7 +13,7 @@ class RoleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card(context),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -159,7 +159,7 @@ class _RoleOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,

@@ -14,7 +14,7 @@ class ServicesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cats = state.filteredCategories;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -83,7 +83,7 @@ class ServicesScreen extends StatelessWidget {
                             itemBuilder: (context, index) {
                               final cat = cats[index];
                               return Material(
-                                color: Colors.white,
+                                color: AppColors.card(context),
                                 borderRadius: BorderRadius.circular(16),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(16),
@@ -170,10 +170,10 @@ class ServicesScreen extends StatelessWidget {
                                               cat.name,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.slate900,
+                                                color: AppColors.ink(context),
                                               ),
                                             ),
                                             const SizedBox(height: 3),
@@ -181,9 +181,9 @@ class ServicesScreen extends StatelessWidget {
                                               '${cat.nearbyCount} professionals nearby',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppColors.slate500,
+                                                color: AppColors.muted(context),
                                               ),
                                             ),
                                           ],

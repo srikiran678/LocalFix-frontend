@@ -20,7 +20,7 @@ class TechniciansScreen extends StatelessWidget {
         : '${state.selectedCategory}s';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -80,19 +80,19 @@ class TechniciansScreen extends StatelessWidget {
                             selected: active,
                             onSelected: (_) => state.setTechFilterChip(chip),
                             showCheckmark: false,
-                            backgroundColor: Colors.white,
-                            selectedColor: AppColors.tealSoft,
+                            backgroundColor: AppColors.card(context),
+                            selectedColor: AppColors.softTealBg(context),
                             side: BorderSide(
                               color: active
-                                  ? AppColors.tealPrimary
-                                  : AppColors.slate200,
+                                  ? AppColors.accentTeal(context)
+                                  : AppColors.border(context),
                             ),
                             labelStyle: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: active
-                                  ? AppColors.tealPrimary
-                                  : AppColors.slate600,
+                                  ? AppColors.accentTeal(context)
+                                  : AppColors.secondaryText(context),
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(999),
@@ -176,7 +176,7 @@ class _TechnicianCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -185,7 +185,7 @@ class _TechnicianCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slate100),
+            border: Border.all(color: AppColors.dividerColor(context)),
           ),
           child: Column(
             children: [
@@ -227,10 +227,10 @@ class _TechnicianCard extends StatelessWidget {
                                 tech.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.slate900,
+                                  color: AppColors.ink(context),
                                 ),
                               ),
                             ),

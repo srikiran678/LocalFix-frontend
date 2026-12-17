@@ -68,7 +68,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   Widget build(BuildContext context) {
     final section = widget.state.profileSection;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -113,7 +113,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 (t) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: Colors.white,
+                    color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(16),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
@@ -199,7 +199,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card(context),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
@@ -282,7 +282,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card(context),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -369,7 +369,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
@@ -457,7 +457,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -510,7 +510,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -568,41 +568,133 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
         );
 
       case 'Notification preferences':
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              ToggleRow(
-                title: 'Booking updates',
-                body: 'Requests, acceptance, arrival and completion',
-                value: widget.state.prefBookingUpdates,
-                onChanged: (_) => widget.state.togglePrefBookingUpdates(),
+        final notifGranted = widget.state.notificationPermissionGranted;
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: notifGranted
+                    ? AppColors.softTealBg(context)
+                    : AppColors.card(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: notifGranted
+                      ? AppColors.tealBorder
+                      : AppColors.amber400.withValues(alpha: 0.6),
+                ),
               ),
-              ToggleRow(
-                title: 'Messages and calls',
-                body: 'Communication from your matched professional',
-                value: widget.state.prefMessages,
-                onChanged: (_) => widget.state.togglePrefMessages(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        notifGranted
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_paused_outlined,
+                        color: notifGranted
+                            ? AppColors.accentTeal(context)
+                            : AppColors.amber600,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          notifGranted
+                              ? 'Device notifications are enabled'
+                              : 'Allow notification permission',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink(context),
+                          ),
+                        ),
+                      ),
+                      StatusBadge(
+                        text: notifGranted ? 'ALLOWED' : 'ACTION NEEDED',
+                        tone: notifGranted ? BadgeTone.green : BadgeTone.amber,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    notifGranted
+                        ? 'You will receive timely updates for booking approvals, technician arrival ETA, and verification notices.'
+                        : 'Enable notifications so LocalFix can alert you immediately when a technician accepts your request, heads your way, or completes a job.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: AppColors.muted(context),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  LocalFixButton(
+                    label: notifGranted
+                        ? 'Manage system notification settings'
+                        : 'Allow notifications now',
+                    icon: notifGranted
+                        ? Icons.settings_outlined
+                        : Icons.notifications_active_outlined,
+                    variant: notifGranted
+                        ? LocalFixButtonVariant.outline
+                        : LocalFixButtonVariant.primary,
+                    onPressed: () async {
+                      if (notifGranted) {
+                        await widget.state.openSystemNotificationSettings();
+                      } else {
+                        final granted =
+                            await widget.state.requestNotificationPermission();
+                        if (!mounted) return;
+                        _notify(
+                          granted
+                              ? 'Notifications enabled!'
+                              : 'Permission denied. Opening system settings may be required.',
+                        );
+                      }
+                    },
+                  ),
+                ],
               ),
-              ToggleRow(
-                title: 'Offers and tips',
-                body: 'Helpful service reminders and local offers',
-                value: widget.state.prefOffers,
-                onChanged: (_) => widget.state.togglePrefOffers(),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.card(context),
+                borderRadius: BorderRadius.circular(16),
               ),
-              ToggleRow(
-                title: 'Account and security',
-                body: 'Important sign-in and privacy alerts',
-                value: widget.state.prefSecurity,
-                onChanged: (_) => widget.state.togglePrefSecurity(),
-                showBorder: false,
+              child: Column(
+                children: [
+                  ToggleRow(
+                    title: 'Booking updates',
+                    body: 'Requests, acceptance, arrival and completion',
+                    value: widget.state.prefBookingUpdates,
+                    onChanged: (_) => widget.state.togglePrefBookingUpdates(),
+                  ),
+                  ToggleRow(
+                    title: 'Messages and calls',
+                    body: 'Communication from your matched professional',
+                    value: widget.state.prefMessages,
+                    onChanged: (_) => widget.state.togglePrefMessages(),
+                  ),
+                  ToggleRow(
+                    title: 'Offers and tips',
+                    body: 'Helpful service reminders and local offers',
+                    value: widget.state.prefOffers,
+                    onChanged: (_) => widget.state.togglePrefOffers(),
+                  ),
+                  ToggleRow(
+                    title: 'Account and security',
+                    body: 'Important sign-in and privacy alerts',
+                    value: widget.state.prefSecurity,
+                    onChanged: (_) => widget.state.togglePrefSecurity(),
+                    showBorder: false,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         );
 
       case 'Help & support':
@@ -637,10 +729,10 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   _FaqTile(
                     question: 'How do bookings work?',
@@ -677,7 +769,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -725,7 +817,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card(context),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -767,7 +859,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -800,7 +892,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -856,7 +948,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card(context),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -969,7 +1061,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1034,7 +1126,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     final s = widget.state;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1133,7 +1225,7 @@ class _SupportActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -1146,18 +1238,18 @@ class _SupportActionCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.tealSoft,
+                  color: AppColors.softTealBg(context),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, size: 20, color: AppColors.tealPrimary),
+                child: Icon(icon, size: 20, color: AppColors.accentTeal(context)),
               ),
               const SizedBox(height: 12),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.slate900,
+                  color: AppColors.ink(context),
                 ),
               ),
             ],
@@ -1188,10 +1280,10 @@ class _FaqTile extends StatelessWidget {
         collapsedIconColor: AppColors.slate300,
         title: Text(
           question,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: AppColors.slate900,
+            color: AppColors.ink(context),
           ),
         ),
         children: [
@@ -1199,10 +1291,10 @@ class _FaqTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               answer,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 1.5,
-                color: AppColors.slate500,
+                color: AppColors.muted(context),
               ),
             ),
           ),

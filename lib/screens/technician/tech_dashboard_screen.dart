@@ -14,7 +14,7 @@ class TechDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -401,10 +401,10 @@ class TechDashboardScreen extends StatelessWidget {
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.card(context),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
-                                child: const Column(
+                                child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
@@ -412,15 +412,15 @@ class TechDashboardScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.slate900,
+                                        color: AppColors.ink(context),
                                       ),
                                     ),
-                                    SizedBox(height: 4),
+                                    const SizedBox(height: 4),
                                     Text(
                                       'Accepted booking requests will appear here ready for dispatch.',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.slate500,
+                                        color: AppColors.muted(context),
                                       ),
                                     ),
                                   ],
@@ -430,7 +430,7 @@ class TechDashboardScreen extends StatelessWidget {
                             return Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.card(context),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(
@@ -448,9 +448,9 @@ class TechDashboardScreen extends StatelessWidget {
                                       const SizedBox(width: 8),
                                       Text(
                                         activeJob.bookingId,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
-                                          color: AppColors.slate400,
+                                          color: AppColors.muted(context),
                                         ),
                                       ),
                                     ],
@@ -458,18 +458,18 @@ class TechDashboardScreen extends StatelessWidget {
                                   const SizedBox(height: 12),
                                   Text(
                                     activeJob.title,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.slate900,
+                                      color: AppColors.ink(context),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     '${activeJob.customerName} · ${activeJob.area}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.slate500,
+                                      color: AppColors.muted(context),
                                     ),
                                   ),
                                   const SizedBox(height: 16),
@@ -584,7 +584,7 @@ class _DashStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -610,17 +610,17 @@ class _DashStatCard extends StatelessWidget {
                 children: [
                   Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.slate900,
+                      color: AppColors.ink(context),
                     ),
                   ),
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.slate500,
+                      color: AppColors.muted(context),
                     ),
                   ),
                 ],
@@ -647,7 +647,7 @@ class _QuickActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -660,20 +660,24 @@ class _QuickActionCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.tealSoft,
+                  color: AppColors.softTealBg(context),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, size: 19, color: AppColors.tealPrimary),
+                child: Icon(
+                  icon,
+                  size: 19,
+                  color: AppColors.accentTeal(context),
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.slate900,
+                  color: AppColors.ink(context),
                 ),
               ),
             ],

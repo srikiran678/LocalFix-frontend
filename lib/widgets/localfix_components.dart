@@ -1141,7 +1141,7 @@ void showContactActionSheet(
 }) {
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.card(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -1159,17 +1159,17 @@ void showContactActionSheet(
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.slate200,
+                  color: AppColors.border(context),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Contact $name',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.slate900,
+                  color: AppColors.ink(context),
                 ),
               ),
               const SizedBox(height: 4),
@@ -1177,7 +1177,10 @@ void showContactActionSheet(
                 hasPhone
                     ? '$subtitle · $cleanPhone'
                     : '$subtitle · Phone not shared yet',
-                style: const TextStyle(fontSize: 12, color: AppColors.slate500),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.muted(context),
+                ),
               ),
               const SizedBox(height: 18),
               LocalFixButton(

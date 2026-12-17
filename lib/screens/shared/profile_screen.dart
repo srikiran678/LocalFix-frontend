@@ -25,6 +25,7 @@ class ProfileScreen extends StatelessWidget {
     'Edit professional profile',
     'Availability & service areas',
     'Verification documents',
+    'Notification preferences',
     'Safety center',
     'Help & support',
     'Privacy & security',
@@ -34,20 +35,21 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTech = state.isTech;
     final menu = isTech ? _techMenu : _customerMenu;
+    final isDark = state.isDarkMode;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const LocalFixHeader(title: 'Profile'),
+            const LocalFixHeader(title: 'Profile & Settings'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
                   Container(
-                    color: Colors.white,
+                    color: AppColors.card(context),
                     padding: const EdgeInsets.all(20),
                     child: Row(
                       children: [
@@ -84,18 +86,18 @@ class ProfileScreen extends StatelessWidget {
                                 isTech
                                     ? state.techName
                                     : state.customerDisplayName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.slate900,
+                                  color: AppColors.ink(context),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 isTech ? state.techPhone : state.customerPhone,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.slate500,
+                                  color: AppColors.muted(context),
                                 ),
                               ),
                               if (isTech) ...[
@@ -126,7 +128,99 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    color: Colors.white,
+                    color: AppColors.card(context),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      children: [
+                        ToggleRow(
+                          title: 'Dark mode',
+                          body: isDark
+                              ? 'Dark appearance is active across the app'
+                              : 'Switch between light and dark theme',
+                          value: isDark,
+                          onChanged: (v) => state.setThemeMode(
+                            v ? ThemeMode.dark : ThemeMode.light,
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            if (state.notificationPermissionGranted) {
+                              await state.openSystemNotificationSettings();
+                            } else {
+                              await state.requestNotificationPermission();
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: state.notificationPermissionGranted
+                                        ? AppColors.green50
+                                        : AppColors.amber50,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    state.notificationPermissionGranted
+                                        ? Icons.notifications_active_outlined
+                                        : Icons.notifications_off_outlined,
+                                    size: 18,
+                                    color: state.notificationPermissionGranted
+                                        ? AppColors.green600
+                                        : AppColors.amber700,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Notification alerts',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.ink(context),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        state.notificationPermissionGranted
+                                            ? 'Allowed · Receive booking & arrival alerts'
+                                            : 'Tap to allow notification permission',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.muted(context),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                StatusBadge(
+                                  text: state.notificationPermissionGranted
+                                      ? 'ALLOWED'
+                                      : 'ENABLE',
+                                  tone: state.notificationPermissionGranted
+                                      ? BadgeTone.green
+                                      : BadgeTone.amber,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    color: AppColors.card(context),
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: List.generate(menu.length, (i) {
@@ -144,9 +238,9 @@ class ProfileScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               border: i < menu.length - 1
-                                  ? const Border(
+                                  ? Border(
                                       bottom: BorderSide(
-                                        color: AppColors.slate100,
+                                        color: AppColors.dividerColor(context),
                                       ),
                                     )
                                   : null,
@@ -157,30 +251,30 @@ class ProfileScreen extends StatelessWidget {
                                   width: 34,
                                   height: 34,
                                   decoration: BoxDecoration(
-                                    color: AppColors.slate50,
+                                    color: AppColors.cardSoft(context),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Icon(
                                     _iconForMenu(item, i),
                                     size: 18,
-                                    color: AppColors.slate500,
+                                    color: AppColors.muted(context),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     item,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                      color: AppColors.slate900,
+                                      color: AppColors.ink(context),
                                     ),
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   size: 18,
-                                  color: AppColors.slate300,
+                                  color: AppColors.muted(context),
                                 ),
                               ],
                             ),

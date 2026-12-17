@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/location/location_service.dart';
+import '../core/notifications/notification_permission_service.dart';
 import '../core/supabase/supabase_client_provider.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/bookings/data/booking_repository.dart';
@@ -30,6 +31,7 @@ class LocalFixState extends ChangeNotifier {
     bool skipInitialSplash = false,
     SupabaseClient? supabaseClient,
     LocationService? locationService,
+    NotificationPermissionService? notificationPermissionService,
     AuthRepository? authRepository,
     ProfileRepository? profileRepository,
     TechnicianRepository? technicianRepository,
@@ -40,6 +42,8 @@ class LocalFixState extends ChangeNotifier {
     StorageRepository? storageRepository,
   })  : _supabase = supabaseClient,
         _locationService = locationService ?? LocationService(),
+        _notifPermService =
+            notificationPermissionService ?? NotificationPermissionService(),
         _authRepo = authRepository,
         _profileRepo = profileRepository,
         _techRepo = technicianRepository,
@@ -70,6 +74,7 @@ class LocalFixState extends ChangeNotifier {
     }
 
     unawaited(_loadRememberedLogin());
+    unawaited(refreshNotificationPermission());
     if (liveMode) {
       unawaited(_bootstrapFromSupabase());
     }
@@ -77,6 +82,7 @@ class LocalFixState extends ChangeNotifier {
 
   final SupabaseClient? _supabase;
   final LocationService _locationService;
+  final NotificationPermissionService _notifPermService;
   final AuthRepository? _authRepo;
   final ProfileRepository? _profileRepo;
   final TechnicianRepository? _techRepo;
@@ -147,7 +153,10 @@ class LocalFixState extends ChangeNotifier {
   String _latestBookingId = '';
   BookingItem? _reviewingBooking;
 
-  // Safety & preferences
+  // Safety, appearance & notification preferences
+  ThemeMode _themeMode = ThemeMode.light;
+  bool _notificationPermissionGranted = false;
+  bool _notificationPromptShownThisSession = false;
   bool _shareLiveLocation = false;
   bool _prefBookingUpdates = true;
   bool _prefMessages = true;
@@ -579,6 +588,11 @@ class LocalFixState extends ChangeNotifier {
   List<VerificationCheck> get verificationChecks =>
       List.unmodifiable(_verificationChecks);
 
+  ThemeMode get themeMode => _themeMode;
+  bool get isDarkMode => _themeMode == ThemeMode.dark;
+  bool get notificationPermissionGranted => _notificationPermissionGranted;
+  bool get notificationPromptShownThisSession =>
+      _notificationPromptShownThisSession;
   bool get shareLiveLocation => _shareLiveLocation;
   bool get prefBookingUpdates => _prefBookingUpdates;
   bool get prefMessages => _prefMessages;
@@ -712,7 +726,24 @@ class LocalFixState extends ChangeNotifier {
             event: PostgresChangeEvent.all,
             schema: 'public',
             table: 'notifications',
-            callback: (_) => unawaited(_refreshSignedInActivity()),
+            callback: (payload) {
+              if (payload.eventType == PostgresChangeEvent.insert &&
+                  _notificationPermissionGranted &&
+                  _prefBookingUpdates) {
+                final rec = payload.newRecord;
+                final title = (rec['title'] as String?) ?? 'LocalFix Update';
+                final body = (rec['body'] as String?) ??
+                    (rec['message'] as String?) ??
+                    'You have a new update.';
+                unawaited(
+                  _notifPermService.showLocalNotification(
+                    title: title,
+                    body: body,
+                  ),
+                );
+              }
+              unawaited(_refreshSignedInActivity());
+            },
           )
           .subscribe();
     } catch (_) {
@@ -840,6 +871,7 @@ class LocalFixState extends ChangeNotifier {
   static const _prefRememberMeKey = 'localfix_remember_me';
   static const _prefRememberedIdentifierKey = 'localfix_remembered_identifier';
   static const _prefRememberedRoleKey = 'localfix_remembered_role';
+  static const _prefThemeModeKey = 'localfix_theme_mode';
 
   Future<void> _loadRememberedLogin() async {
     try {
@@ -856,11 +888,68 @@ class LocalFixState extends ChangeNotifier {
       if (savedRole == 'technician') {
         _role = UserRole.tech;
       }
+      final savedTheme = prefs.getString(_prefThemeModeKey);
+      if (savedTheme == 'dark') {
+        _themeMode = ThemeMode.dark;
+      } else if (savedTheme == 'system') {
+        _themeMode = ThemeMode.system;
+      } else {
+        _themeMode = ThemeMode.light;
+      }
       notifyListeners();
     } catch (_) {
       // Safe fallback in headless tests without SharedPreferences channel mock.
     }
   }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = switch (mode) {
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+        ThemeMode.light => 'light',
+      };
+      await prefs.setString(_prefThemeModeKey, raw);
+    } catch (_) {}
+  }
+
+  void markNotificationPromptShown() {
+    _notificationPromptShownThisSession = true;
+  }
+
+  Future<void> refreshNotificationPermission() async {
+    final granted = await _notifPermService.isPermissionGranted();
+    if (granted != _notificationPermissionGranted) {
+      _notificationPermissionGranted = granted;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> requestNotificationPermission({
+    bool sendConfirmationAlert = true,
+  }) async {
+    _notificationPromptShownThisSession = true;
+    final granted = await _notifPermService.requestPermission();
+    _notificationPermissionGranted = granted;
+    notifyListeners();
+    if (granted && sendConfirmationAlert) {
+      unawaited(
+        _notifPermService.showLocalNotification(
+          title: 'LocalFix notifications active',
+          body:
+              'You will receive booking confirmations, technician arrival alerts, and verification updates here.',
+        ),
+      );
+    }
+    return granted;
+  }
+
+  Future<bool> openSystemNotificationSettings() =>
+      _notifPermService.openSystemNotificationSettings();
 
   Future<void> reloadRememberedLogin() => _loadRememberedLogin();
 

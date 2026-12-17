@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:localfix/core/config/app_config.dart';
 import 'package:localfix/core/location/location_service.dart';
+import 'package:localfix/core/notifications/notification_permission_service.dart';
 import 'package:localfix/features/bookings/data/booking_repository.dart';
 import 'package:localfix/main.dart';
 import 'package:localfix/models/localfix_models.dart';
@@ -21,6 +22,26 @@ class _FakeLocationService extends LocationService {
   @override
   Stream<LatLng> watchPosition({int distanceFilterMeters = 10}) =>
       const Stream<LatLng>.empty();
+}
+
+class _FakeNotificationPermissionService extends NotificationPermissionService {
+  bool granted = false;
+
+  @override
+  Future<bool> isPermissionGranted() async => granted;
+
+  @override
+  Future<bool> requestPermission() async {
+    granted = true;
+    return true;
+  }
+
+  @override
+  Future<bool> showLocalNotification({
+    required String title,
+    required String body,
+  }) async =>
+      granted;
 }
 
 void main() {
@@ -428,5 +449,52 @@ void main() {
 
     // Root screen returns false (handled by double-back prompt in router)
     expect(state.handleSystemBack(), isFalse);
+  });
+
+  testWidgets('Light & dark mode toggle and notification permission UI work in Settings', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final fakeNotif = _FakeNotificationPermissionService();
+    final state = LocalFixState(
+      skipInitialSplash: true,
+      locationService: _FakeLocationService(),
+      notificationPermissionService: fakeNotif,
+    );
+    addTearDown(state.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          skipInitialSplashProvider.overrideWithValue(true),
+          locationServiceProvider.overrideWithValue(_FakeLocationService()),
+          notificationPermissionServiceProvider.overrideWithValue(fakeNotif),
+          localFixStateProvider.overrideWith((ref) => state),
+        ],
+        child: const LocalFixApp(skipInitialSplash: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    state.go(AppScreen.profile, triggerOverlay: false);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile & Settings'), findsOneWidget);
+    expect(find.text('Dark mode'), findsOneWidget);
+    expect(state.themeMode, ThemeMode.light);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(state.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Notification preferences'));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow notification permission'), findsOneWidget);
+    await tester.tap(find.text('Allow notifications now'));
+    await tester.pumpAndSettle();
+
+    expect(state.notificationPermissionGranted, isTrue);
+    expect(find.text('Device notifications are enabled'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

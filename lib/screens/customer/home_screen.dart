@@ -40,8 +40,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final topTechs = state.technicians.take(3).toList();
     final cardWidth = math.min(256.0, MediaQuery.sizeOf(context).width * 0.72);
 
+    final isDark = AppColors.isDark(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -56,17 +58,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFFE6FAF5),
-                            Color(0xFFF6FCFA),
-                            Colors.white,
-                          ],
+                          colors: isDark
+                              ? const [
+                                  Color(0xFF0E292B),
+                                  Color(0xFF101D2F),
+                                  Color(0xFF10192A),
+                                ]
+                              : const [
+                                  Color(0xFFE6FAF5),
+                                  Color(0xFFF6FCFA),
+                                  Colors.white,
+                                ],
                         ),
-                        borderRadius: BorderRadius.vertical(
+                        borderRadius: const BorderRadius.vertical(
                           bottom: Radius.circular(28),
                         ),
                       ),
@@ -82,9 +90,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   IconButton(
                                     onPressed: () =>
                                         state.go(AppScreen.notifications),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.notifications_none_rounded,
-                                      color: AppColors.slate700,
+                                      color: AppColors.ink(context),
                                     ),
                                   ),
                                   if (state.unreadNotificationCount > 0)
@@ -98,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           color: AppColors.red600,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: Colors.white,
+                                            color: AppColors.header(context),
                                             width: 1.5,
                                           ),
                                         ),
@@ -109,19 +117,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          const Text(
+                          Text(
                             'Good morning,',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.slate500,
+                              color: AppColors.muted(context),
                             ),
                           ),
                           Text(
                             '${state.customerFirstName} 👋',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.slate900,
+                              color: AppColors.ink(context),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -274,11 +282,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                             textAlign: TextAlign.center,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
                                               height: 1.15,
-                                              color: AppColors.slate600,
+                                              color: AppColors.secondaryText(
+                                                context,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -289,7 +299,81 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             },
                           ),
-                          const SizedBox(height: 26),
+                          if (state.isLiveMode &&
+                              !state.notificationPermissionGranted &&
+                              !state.notificationPromptShownThisSession) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.card(context),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppColors.tealBorder.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.softTealBg(context),
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Icon(
+                                      Icons.notifications_active_outlined,
+                                      size: 20,
+                                      color: AppColors.accentTeal(context),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Stay updated on bookings',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink(context),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Allow notifications to see technician replies & arrival updates.',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.muted(context),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  TextButton(
+                                    onPressed: () async {
+                                      await state
+                                          .requestNotificationPermission();
+                                    },
+                                    child: Text(
+                                      'Allow',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.accentTeal(context),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
                           Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
@@ -406,7 +490,81 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 26),
+                          if (state.isLiveMode &&
+                              !state.notificationPermissionGranted &&
+                              !state.notificationPromptShownThisSession) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.card(context),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppColors.tealBorder.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.softTealBg(context),
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Icon(
+                                      Icons.notifications_active_outlined,
+                                      size: 20,
+                                      color: AppColors.accentTeal(context),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Stay updated on bookings',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink(context),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Allow notifications to see technician replies & arrival updates.',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.muted(context),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  TextButton(
+                                    onPressed: () async {
+                                      await state
+                                          .requestNotificationPermission();
+                                    },
+                                    child: Text(
+                                      'Allow',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.accentTeal(context),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
                           SectionTitle(
                             title: 'Top professionals nearby',
                             action: 'View all',
@@ -421,28 +579,30 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.card(context),
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.slate100),
+                                border: Border.all(
+                                  color: AppColors.dividerColor(context),
+                                ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'No verified professionals nearby yet',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.slate900,
+                                      color: AppColors.ink(context),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Approved technicians in ${state.area} will appear here as soon as they pass verification.',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       height: 1.45,
-                                      color: AppColors.slate500,
+                                      color: AppColors.muted(context),
                                     ),
                                   ),
                                 ],
@@ -467,7 +627,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             : 0,
                                       ),
                                       child: Material(
-                                        color: Colors.white,
+                                        color: AppColors.card(context),
                                         borderRadius: BorderRadius.circular(16),
                                         child: InkWell(
                                           borderRadius: BorderRadius.circular(
@@ -483,7 +643,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(16),
                                               border: Border.all(
-                                                color: AppColors.slate100,
+                                                color: AppColors.dividerColor(
+                                                  context,
+                                                ),
                                               ),
                                             ),
                                             child: Column(
@@ -509,13 +671,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(
+                                                                TextStyle(
                                                               fontSize: 14,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w700,
                                                               color: AppColors
-                                                                  .slate900,
+                                                                  .ink(context),
                                                             ),
                                                           ),
                                                           Text(
@@ -525,10 +687,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(
+                                                                TextStyle(
                                                               fontSize: 12,
                                                               color: AppColors
-                                                                  .slate500,
+                                                                  .muted(
+                                                                    context,
+                                                                  ),
                                                             ),
                                                           ),
                                                           const SizedBox(
@@ -600,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 12),
                             Material(
-                              color: Colors.white,
+                              color: AppColors.card(context),
                               borderRadius: BorderRadius.circular(16),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
@@ -631,18 +795,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                           children: [
                                             Text(
                                               latestBooking.serviceName,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.slate900,
+                                                color: AppColors.ink(context),
                                               ),
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
                                               latestBooking.scheduleLabel,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
-                                                color: AppColors.slate500,
+                                                color: AppColors.muted(context),
                                               ),
                                             ),
                                           ],

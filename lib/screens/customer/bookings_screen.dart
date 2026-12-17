@@ -31,16 +31,18 @@ class _BookingsScreenState extends State<BookingsScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.bg(context),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             const LocalFixHeader(title: 'My bookings'),
             Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(bottom: BorderSide(color: AppColors.slate100)),
+              decoration: BoxDecoration(
+                color: AppColors.header(context),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.dividerColor(context)),
+                ),
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -122,7 +124,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                         return Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.card(context),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
@@ -160,10 +162,10 @@ class _BookingsScreenState extends State<BookingsScreen> {
                                       children: [
                                         Text(
                                           booking.serviceName,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.slate900,
+                                            color: AppColors.ink(context),
                                           ),
                                         ),
                                         Text(
