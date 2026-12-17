@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+
+import '../../models/localfix_models.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/localfix_components.dart';
+
+class RoleScreen extends StatelessWidget {
+  const RoleScreen({super.key, required this.state});
+
+  final LocalFixState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const LocalFixLogo(compact: true),
+              const SizedBox(height: 44),
+              const Text(
+                'LET’S GET STARTED',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.5,
+                  color: AppColors.tealPrimary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'How will you use\nLocalFix?',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  height: 1.18,
+                  letterSpacing: -0.5,
+                  color: AppColors.slate900,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Choose your role. You can change this later from your profile.',
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.55,
+                  color: AppColors.slate500,
+                ),
+              ),
+              const SizedBox(height: 32),
+              _RoleOptionCard(
+                icon: Icons.person_outline_rounded,
+                title: 'Continue as Customer',
+                subtitle: 'Find, compare and book trusted local professionals.',
+                onTap: () {
+                  state.setRole(UserRole.customer);
+                  state.go(AppScreen.login);
+                },
+              ),
+              const SizedBox(height: 16),
+              _RoleOptionCard(
+                icon: Icons.handyman_outlined,
+                title: 'Join as Technician',
+                subtitle: 'Grow your business and manage service requests.',
+                onTap: () {
+                  state.setRole(UserRole.tech);
+                  if (state.isLiveMode && !state.isSignedIn) {
+                    state.go(AppScreen.login);
+                  } else {
+                    state.go(AppScreen.techRegister);
+                  }
+                },
+              ),
+              const Spacer(),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.slate50,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.verified_user_outlined,
+                      size: 17,
+                      color: AppColors.tealPrimary,
+                    ),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Your information is private and protected.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.slate500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleOptionCard extends StatelessWidget {
+  const _RoleOptionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.slate200),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.tealMint,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, size: 28, color: AppColors.tealPrimary),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.slate900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: AppColors.slate500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.slate300,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
