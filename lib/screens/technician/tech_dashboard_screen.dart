@@ -39,40 +39,48 @@ class TechDashboardScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: SvgPicture.asset(
-                                    'assets/images/localfix-icon.svg',
-                                    width: 36,
-                                    height: 40,
-                                    fit: BoxFit.cover,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: SvgPicture.asset(
+                                      'assets/images/localfix-icon.svg',
+                                      width: 36,
+                                      height: 40,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Good morning,',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.tealLightText,
-                                      ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Good morning,',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.tealLightText,
+                                          ),
+                                        ),
+                                        Text(
+                                          state.techName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      state.techName,
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             IconButton(
                               onPressed: () =>
                                   state.go(AppScreen.notifications),
@@ -291,45 +299,85 @@ class TechDashboardScreen extends StatelessWidget {
                           },
                         ),
                         const SizedBox(height: 18),
-                        GridView.count(
-                          crossAxisCount: 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.35,
-                          children: [
-                            _DashStatCard(
-                              icon: Icons.notifications_none_rounded,
-                              value: '${state.pendingRequestsCount}',
-                              label: 'New requests',
-                              bgColor: AppColors.amber50,
-                              fgColor: AppColors.amber600,
-                              onTap: () => state.go(AppScreen.requests),
-                            ),
-                            _DashStatCard(
-                              icon: Icons.calendar_today_outlined,
-                              value: '${state.activeJobsCount}',
-                              label: "Today's jobs",
-                              bgColor: AppColors.tealSoft,
-                              fgColor: AppColors.tealPrimary,
-                              onTap: () => state.go(AppScreen.jobs),
-                            ),
-                            _DashStatCard(
-                              icon: Icons.check_rounded,
-                              value: '${state.techCompletedJobsCount}',
-                              label: 'Jobs completed',
-                              bgColor: AppColors.green50,
-                              fgColor: AppColors.green600,
-                            ),
-                            _DashStatCard(
-                              icon: Icons.star_rounded,
-                              value: state.techRatingDisplay,
-                              label: 'Customer rating',
-                              bgColor: AppColors.amber50,
-                              fgColor: AppColors.amber600,
-                            ),
-                          ],
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final cards = [
+                              _DashStatCard(
+                                icon: Icons.notifications_none_rounded,
+                                value: '${state.pendingRequestsCount}',
+                                label: 'New requests',
+                                bgColor: AppColors.amber50,
+                                fgColor: AppColors.amber600,
+                                onTap: () => state.go(AppScreen.requests),
+                              ),
+                              _DashStatCard(
+                                icon: Icons.calendar_today_outlined,
+                                value: '${state.activeJobsCount}',
+                                label: "Today's jobs",
+                                bgColor: AppColors.tealSoft,
+                                fgColor: AppColors.tealPrimary,
+                                onTap: () => state.go(AppScreen.jobs),
+                              ),
+                              _DashStatCard(
+                                icon: Icons.check_rounded,
+                                value: '${state.techCompletedJobsCount}',
+                                label: 'Jobs completed',
+                                bgColor: AppColors.green50,
+                                fgColor: AppColors.green600,
+                              ),
+                              _DashStatCard(
+                                icon: Icons.star_rounded,
+                                value: state.techRatingDisplay,
+                                label: 'Customer rating',
+                                bgColor: AppColors.amber50,
+                                fgColor: AppColors.amber600,
+                              ),
+                            ];
+
+                            if (constraints.maxWidth >= 600) {
+                              return IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (var i = 0; i < cards.length; i++) ...[
+                                      Expanded(child: cards[i]),
+                                      if (i < cards.length - 1)
+                                        const SizedBox(width: 12),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            }
+
+                            return Column(
+                              children: [
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(child: cards[0]),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: cards[1]),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(child: cards[2]),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: cards[3]),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 24),
                         SectionTitle(
@@ -549,6 +597,7 @@ class _DashStatCard extends StatelessWidget {
                 ),
                 child: Icon(icon, size: 18, color: fgColor),
               ),
+              const SizedBox(height: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

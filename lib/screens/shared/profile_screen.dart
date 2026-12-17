@@ -140,7 +140,8 @@ class ProfileScreen extends StatelessWidget {
                             }
                           },
                           child: Container(
-                            height: 56,
+                            constraints: const BoxConstraints(minHeight: 56),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               border: i < menu.length - 1
                                   ? const Border(

@@ -50,52 +50,55 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const LocalFixLogo(compact: true),
-                const SizedBox(height: 32),
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: const BoxDecoration(
-                    color: AppColors.green50,
-                    shape: BoxShape.circle,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const LocalFixLogo(compact: true),
+                  const SizedBox(height: 32),
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      color: AppColors.green50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 38,
+                      color: AppColors.green600,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    size: 38,
-                    color: AppColors.green600,
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Thanks for your feedback',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.slate900,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Thanks for your feedback',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.slate900,
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Your review helps neighbors choose with confidence.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: AppColors.slate500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Your review helps neighbors choose with confidence.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.5,
-                    color: AppColors.slate500,
+                  const SizedBox(height: 32),
+                  LocalFixButton(
+                    label: 'Back to bookings',
+                    onPressed: () => widget.state.go(AppScreen.bookings),
                   ),
-                ),
-                const SizedBox(height: 32),
-                LocalFixButton(
-                  label: 'Back to bookings',
-                  onPressed: () => widget.state.go(AppScreen.bookings),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -152,16 +155,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             ),
                           ),
                           const SizedBox(height: 18),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
                             children: List.generate(5, (index) {
                               final star = index + 1;
                               final filled = star <= _rating;
                               return IconButton(
                                 onPressed: () => setState(() => _rating = star),
+                                padding: const EdgeInsets.all(6),
+                                constraints: const BoxConstraints(
+                                  minWidth: 42,
+                                  minHeight: 42,
+                                ),
                                 icon: Icon(
                                   Icons.star_rounded,
-                                  size: 36,
+                                  size: 34,
                                   color: filled
                                       ? AppColors.amber400
                                       : AppColors.slate200,

@@ -214,7 +214,9 @@ class BookingScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
                         children: [
                           InkWell(
                             borderRadius: BorderRadius.circular(16),
@@ -249,28 +251,24 @@ class BookingScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (state.draftPhotoCount > 0) ...[
-                            const SizedBox(width: 10),
-                            ...List.generate(
-                              state.draftPhotoCount,
-                              (idx) => Container(
-                                width: 64,
-                                height: 92,
-                                margin: const EdgeInsets.only(right: 8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.tealSoft,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: AppColors.tealBorder,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.image_outlined,
-                                  color: AppColors.tealPrimary,
+                          ...List.generate(
+                            state.draftPhotoCount,
+                            (idx) => Container(
+                              width: 72,
+                              height: 92,
+                              decoration: BoxDecoration(
+                                color: AppColors.tealSoft,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppColors.tealBorder,
                                 ),
                               ),
+                              child: const Icon(
+                                Icons.image_outlined,
+                                color: AppColors.tealPrimary,
+                              ),
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ],
@@ -501,48 +499,61 @@ class BookingScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: LocalFixState.timeOptions.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                              childAspectRatio: 2.35,
-                            ),
-                        itemBuilder: (context, i) {
-                          final selected = state.draftTimeIndex == i;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => state.setDraftTimeIndex(i),
-                            child: Container(
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? AppColors.tealSoft
-                                    : Colors.white,
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cols = constraints.maxWidth >= 500 ? 4 : 3;
+                          final textScale = MediaQuery.textScalerOf(context)
+                              .scale(1.0)
+                              .clamp(1.0, 2.0);
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: LocalFixState.timeOptions.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: cols,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                  mainAxisExtent: 28 + (18 * textScale),
+                                ),
+                            itemBuilder: (context, i) {
+                              final selected = state.draftTimeIndex == i;
+                              return InkWell(
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: selected
-                                      ? AppColors.tealPrimary
-                                      : AppColors.slate200,
+                                onTap: () => state.setDraftTimeIndex(i),
+                                child: Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AppColors.tealSoft
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: selected
+                                          ? AppColors.tealPrimary
+                                          : AppColors.slate200,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    LocalFixState.timeOptions[i],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: selected
+                                          ? AppColors.tealDark
+                                          : AppColors.slate700,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-                                LocalFixState.timeOptions[i],
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: selected
-                                      ? AppColors.tealDark
-                                      : AppColors.slate700,
-                                ),
-                              ),
-                            ),
+                              );
+                            },
                           );
                         },
                       ),
@@ -577,25 +588,32 @@ class BookingScreen extends StatelessWidget {
                               children: [
                                 TechAvatar(initials: tech.initials),
                                 const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      tech.name,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.slate900,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        tech.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.slate900,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '${tech.job} · ${tech.rating} ★',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.slate500,
+                                      Text(
+                                        '${tech.job} · ${tech.rating} ★',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.slate500,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),

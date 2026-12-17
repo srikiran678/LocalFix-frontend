@@ -265,9 +265,13 @@ class VerificationScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                StatusBadge(
-                                  text: check.statusLabel,
-                                  tone: check.tone,
+                                const SizedBox(width: 8),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 112),
+                                  child: StatusBadge(
+                                    text: check.statusLabel,
+                                    tone: check.tone,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 const Icon(

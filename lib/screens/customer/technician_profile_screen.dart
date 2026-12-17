@@ -128,10 +128,13 @@ class TechnicianProfileScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    Row(
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
                                       children: [
                                         RatingDisplay(value: tech.rating),
-                                        const SizedBox(width: 8),
                                         Text(
                                           '${tech.reviewsCount} reviews',
                                           style: const TextStyle(
@@ -328,32 +331,39 @@ class TechnicianProfileScreen extends StatelessWidget {
                                                       MainAxisAlignment
                                                           .spaceBetween,
                                                   children: [
-                                                    Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                          r.author,
-                                                          style:
-                                                              const TextStyle(
-                                                                fontSize: 14,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                                color: AppColors
-                                                                    .slate900,
-                                                              ),
-                                                        ),
-                                                        const SizedBox(
-                                                          height: 2,
-                                                        ),
-                                                        RatingDisplay(
-                                                          value:
-                                                              '${r.rating}.0',
-                                                        ),
-                                                      ],
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            r.author,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color: AppColors
+                                                                      .slate900,
+                                                                ),
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 2,
+                                                          ),
+                                                          RatingDisplay(
+                                                            value:
+                                                                '${r.rating}.0',
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
+                                                    const SizedBox(width: 8),
                                                     Text(
                                                       r.dateLabel,
                                                       style: const TextStyle(

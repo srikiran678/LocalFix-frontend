@@ -15,97 +15,114 @@ class RoleScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const LocalFixLogo(compact: true),
-              const SizedBox(height: 44),
-              const Text(
-                'LET’S GET STARTED',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5,
-                  color: AppColors.tealPrimary,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - 48).clamp(0.0, double.infinity),
                 ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'How will you use\nLocalFix?',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  height: 1.18,
-                  letterSpacing: -0.5,
-                  color: AppColors.slate900,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Choose your role. You can change this later from your profile.',
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.55,
-                  color: AppColors.slate500,
-                ),
-              ),
-              const SizedBox(height: 32),
-              _RoleOptionCard(
-                icon: Icons.person_outline_rounded,
-                title: 'Continue as Customer',
-                subtitle: 'Find, compare and book trusted local professionals.',
-                onTap: () {
-                  state.setRole(UserRole.customer);
-                  state.go(AppScreen.login);
-                },
-              ),
-              const SizedBox(height: 16),
-              _RoleOptionCard(
-                icon: Icons.handyman_outlined,
-                title: 'Join as Technician',
-                subtitle: 'Grow your business and manage service requests.',
-                onTap: () {
-                  state.setRole(UserRole.tech);
-                  if (state.isLiveMode && !state.isSignedIn) {
-                    state.go(AppScreen.login);
-                  } else {
-                    state.go(AppScreen.techRegister);
-                  }
-                },
-              ),
-              const Spacer(),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.slate50,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.verified_user_outlined,
-                      size: 17,
-                      color: AppColors.tealPrimary,
-                    ),
-                    SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Your information is private and protected.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.slate500,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const LocalFixLogo(compact: true),
+                        const SizedBox(height: 32),
+                        const Text(
+                          'LET’S GET STARTED',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.5,
+                            color: AppColors.tealPrimary,
+                          ),
                         ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'How will you use\nLocalFix?',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            height: 1.18,
+                            letterSpacing: -0.5,
+                            color: AppColors.slate900,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Choose your role. You can change this later from your profile.',
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.55,
+                            color: AppColors.slate500,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        _RoleOptionCard(
+                          icon: Icons.person_outline_rounded,
+                          title: 'Continue as Customer',
+                          subtitle:
+                              'Find, compare and book trusted local professionals.',
+                          onTap: () {
+                            state.setRole(UserRole.customer);
+                            state.go(AppScreen.login);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        _RoleOptionCard(
+                          icon: Icons.handyman_outlined,
+                          title: 'Join as Technician',
+                          subtitle:
+                              'Grow your business and manage service requests.',
+                          onTap: () {
+                            state.setRole(UserRole.tech);
+                            if (state.isLiveMode && !state.isSignedIn) {
+                              state.go(AppScreen.login);
+                            } else {
+                              state.go(AppScreen.techRegister);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.slate50,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.verified_user_outlined,
+                            size: 17,
+                            color: AppColors.tealPrimary,
+                          ),
+                          SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'Your information is private and protected.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.slate500,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

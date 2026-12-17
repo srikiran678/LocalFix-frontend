@@ -38,13 +38,17 @@ class LocalFixLogo extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Text(
-          'LocalFix',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: AppColors.slate900,
+        const Flexible(
+          child: Text(
+            'LocalFix',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
+              color: AppColors.slate900,
+            ),
           ),
         ),
       ],
@@ -67,8 +71,8 @@ class LocalFixHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.slate100)),
@@ -173,9 +177,8 @@ class LocalFixButton extends StatelessWidget {
         fg = AppColors.red700;
     }
 
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 48),
       child: Opacity(
         opacity: isEnabled ? 1 : 0.5,
         child: Material(
@@ -192,7 +195,7 @@ class LocalFixButton extends StatelessWidget {
             onTap: isEnabled ? onPressed : null,
             borderRadius: BorderRadius.circular(14),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
@@ -204,8 +207,9 @@ class LocalFixButton extends StatelessWidget {
                   Flexible(
                     child: Text(
                       label,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -310,8 +314,8 @@ class LocalFixBottomNav extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 68,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 68),
           child: Row(
             children: items.map((item) {
               final bool isSelected = active == item.screen;
@@ -321,64 +325,68 @@ class LocalFixBottomNav extends StatelessWidget {
               return Expanded(
                 child: InkWell(
                   onTap: () => onSelect(item.screen),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.tealSoft
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              item.icon,
-                              size: 21,
-                              color: isSelected
-                                  ? AppColors.tealPrimary
-                                  : AppColors.slate400,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? AppColors.tealPrimary
-                                  : AppColors.slate400,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (showDot)
-                        Positioned(
-                          right: 18,
-                          top: 10,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: AppColors.red600,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1.5,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.tealSoft
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                item.icon,
+                                size: 21,
+                                color: isSelected
+                                    ? AppColors.tealPrimary
+                                    : AppColors.slate400,
                               ),
                             ),
+                            if (showDot)
+                              Positioned(
+                                right: 2,
+                                top: 0,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.red600,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: isSelected
+                                ? AppColors.tealPrimary
+                                : AppColors.slate400,
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -592,8 +600,8 @@ class SearchBarButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slate200),
@@ -609,6 +617,8 @@ class SearchBarButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   placeholder,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.slate400,
@@ -638,8 +648,8 @@ class SearchInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -982,10 +992,13 @@ class _SplashLoaderState extends State<SplashLoader>
       width: double.infinity,
       height: double.infinity,
       color: AppColors.splashCream,
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
           AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
@@ -1061,10 +1074,12 @@ class _SplashLoaderState extends State<SplashLoader>
                     ),
                   );
                 }),
-              );
-            },
+                  );
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1135,8 +1150,9 @@ void showContactActionSheet(
       final cleanPhone = phone.trim();
       final hasPhone = cleanPhone.isNotEmpty;
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1195,6 +1211,7 @@ void showContactActionSheet(
               ],
             ],
           ),
+        ),
         ),
       );
     },

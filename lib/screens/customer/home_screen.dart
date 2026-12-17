@@ -1,21 +1,44 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../models/localfix_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/localfix_components.dart';
+import '../../widgets/location_prompt.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.state});
 
   final LocalFixState state;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.state.isLiveMode &&
+          !widget.state.hasVerifiedLocation &&
+          !widget.state.locationPromptShownThisSession) {
+        showLocationServiceDialog(context, widget.state);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final latestBooking = state.bookings.isNotEmpty
         ? state.bookings.first
         : null;
     final topTechs = state.technicians.take(3).toList();
+    final cardWidth = math.min(256.0, MediaQuery.sizeOf(context).width * 0.72);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -45,7 +68,7 @@ class HomeScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const LocalFixLogo(compact: true),
+                              const Flexible(child: LocalFixLogo(compact: true)),
                               Stack(
                                 children: [
                                   IconButton(
@@ -95,33 +118,66 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           InkWell(
-                            onTap: () => state.go(AppScreen.location),
+                            onTap: () {
+                              if (state.hasVerifiedLocation) {
+                                state.go(AppScreen.location);
+                              } else {
+                                showLocationServiceDialog(context, state);
+                              }
+                            },
                             borderRadius: BorderRadius.circular(8),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Row(
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
-                                    Icons.location_on_outlined,
+                                  Icon(
+                                    state.trackingLiveLocation
+                                        ? Icons.my_location_rounded
+                                        : Icons.location_on_outlined,
                                     size: 15,
                                     color: AppColors.tealPrimary,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    state.locationSummary,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.tealPrimary,
+                                  Flexible(
+                                    child: Text(
+                                      state.hasVerifiedLocation
+                                          ? state.locationSummary
+                                          : 'Enable GPS · ${state.locationSummary}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.tealPrimary,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 15,
-                                    color: AppColors.tealPrimary,
-                                  ),
+                                  const SizedBox(width: 6),
+                                  if (!state.hasVerifiedLocation)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.tealSoft,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: const Text(
+                                        'Mark GPS',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.tealDark,
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 15,
+                                      color: AppColors.tealPrimary,
+                                    ),
                                 ],
                               ),
                             ),
@@ -145,59 +201,78 @@ class HomeScreen extends StatelessWidget {
                             onAction: () => state.go(AppScreen.services),
                           ),
                           const SizedBox(height: 16),
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: state.categories.length,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 5,
-                                  mainAxisSpacing: 16,
-                                  crossAxisSpacing: 8,
-                                  childAspectRatio: 0.78,
-                                ),
-                            itemBuilder: (context, index) {
-                              final cat = state.categories[index];
-                              return InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: () {
-                                  state.selectCategory(
-                                    cat.name == 'Other' ? 'All' : cat.name,
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final width = constraints.maxWidth;
+                              final cols = width >= 600
+                                  ? 8
+                                  : width >= 360
+                                      ? 5
+                                      : 4;
+                              final textScale = MediaQuery.textScalerOf(context)
+                                  .scale(1.0)
+                                  .clamp(1.0, 2.2);
+                              final tileExtent = 64 + (28 * textScale);
+
+                              return GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: state.categories.length,
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 8,
+                                      mainAxisExtent: tileExtent,
+                                    ),
+                                itemBuilder: (context, index) {
+                                  final cat = state.categories[index];
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () {
+                                      state.selectCategory(
+                                        cat.name == 'Other' ? 'All' : cat.name,
+                                      );
+                                      state.go(AppScreen.technicians);
+                                    },
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 46,
+                                          height: 46,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: cat.bgColor,
+                                            borderRadius: BorderRadius.circular(
+                                              15,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            cat.iconData,
+                                            size: 21,
+                                            color: cat.fgColor,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Expanded(
+                                          child: Text(
+                                            cat.name,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.15,
+                                              color: AppColors.slate600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   );
-                                  state.go(AppScreen.technicians);
                                 },
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: cat.bgColor,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Icon(
-                                        cat.iconData,
-                                        size: 22,
-                                        color: cat.fgColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 7),
-                                    Text(
-                                      cat.name,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.15,
-                                        color: AppColors.slate600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
                               );
                             },
                           ),
@@ -337,123 +412,146 @@ class HomeScreen extends StatelessWidget {
                               ),
                             )
                           else
-                            SizedBox(
-                              height: 136,
-                              child: ListView.separated(
+                            SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
-                              itemCount: topTechs.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 12),
-                              itemBuilder: (context, index) {
-                                final tech = topTechs[index];
-                                return SizedBox(
-                                  width: 248,
-                                  child: Material(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(16),
-                                      onTap: () {
-                                        state.selectTechnician(tech.id);
-                                        state.go(AppScreen.technician);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(14),
-                                        decoration: BoxDecoration(
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: List.generate(topTechs.length, (
+                                    index,
+                                  ) {
+                                    final tech = topTechs[index];
+                                    return Container(
+                                      width: cardWidth,
+                                      margin: EdgeInsets.only(
+                                        right: index < topTechs.length - 1
+                                            ? 12
+                                            : 0,
+                                      ),
+                                      child: Material(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: InkWell(
                                           borderRadius: BorderRadius.circular(
                                             16,
                                           ),
-                                          border: Border.all(
-                                            color: AppColors.slate100,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
+                                          onTap: () {
+                                            state.selectTechnician(tech.id);
+                                            state.go(AppScreen.technician);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.all(14),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              border: Border.all(
+                                                color: AppColors.slate100,
+                                              ),
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                TechAvatar(
-                                                  initials: tech.initials,
+                                                Row(
+                                                  children: [
+                                                    TechAvatar(
+                                                      initials: tech.initials,
+                                                      avatarUrl: tech.avatarUrl,
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            tech.name,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 14,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                              color: AppColors
+                                                                  .slate900,
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            '${tech.job} · ${tech.experience}',
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 12,
+                                                              color: AppColors
+                                                                  .slate500,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 2,
+                                                          ),
+                                                          RatingDisplay(
+                                                            value: tech.rating,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                const SizedBox(width: 12),
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                        tech.name,
+                                                const SizedBox(height: 10),
+                                                const Divider(),
+                                                const SizedBox(height: 8),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        tech.available
+                                                            ? '● Available today'
+                                                            : '○ Tomorrow',
                                                         maxLines: 1,
                                                         overflow: TextOverflow
                                                             .ellipsis,
-                                                        style: const TextStyle(
-                                                          fontSize: 14,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: AppColors
-                                                              .slate900,
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        '${tech.job} · ${tech.experience}',
-                                                        style: const TextStyle(
+                                                        style: TextStyle(
                                                           fontSize: 12,
-                                                          color: AppColors
-                                                              .slate500,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color: tech.available
+                                                              ? AppColors
+                                                                  .green600
+                                                              : AppColors
+                                                                  .slate400,
                                                         ),
                                                       ),
-                                                      const SizedBox(height: 2),
-                                                      RatingDisplay(
-                                                        value: tech.rating,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const Spacer(),
-                                            const Divider(),
-                                            const SizedBox(height: 8),
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    tech.available
-                                                        ? '● Available today'
-                                                        : '○ Tomorrow',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: tech.available
-                                                          ? AppColors.green600
-                                                          : AppColors.slate400,
                                                     ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  tech.distance,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    color: AppColors.slate500,
-                                                  ),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      tech.distance,
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color:
+                                                            AppColors.slate500,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ],
                                             ),
-                                          ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                  );
-                                },
+                                    );
+                                  }),
+                                ),
                               ),
                             ),
                           if (latestBooking != null) ...[

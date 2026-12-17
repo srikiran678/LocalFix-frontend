@@ -221,15 +221,16 @@ class SafetyCenterScreen extends StatelessWidget {
                                 state.openProfileDetail('Privacy & security'),
                             child: const Row(
                               children: [
-                                Text(
-                                  'Review permissions',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.tealPrimary,
+                                Expanded(
+                                  child: Text(
+                                    'Review permissions',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.tealPrimary,
+                                    ),
                                   ),
                                 ),
-                                Spacer(),
                                 Icon(
                                   Icons.chevron_right_rounded,
                                   color: AppColors.tealPrimary,
@@ -316,17 +317,20 @@ class SafetyCenterScreen extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (sheetCtx, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        builder: (sheetCtx, setSheetState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
               const Text(
                 'Report a safety or booking concern',
                 style: TextStyle(
@@ -380,6 +384,8 @@ class SafetyCenterScreen extends StatelessWidget {
                 },
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),

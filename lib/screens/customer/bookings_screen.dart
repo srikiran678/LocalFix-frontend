@@ -193,11 +193,13 @@ class _BookingsScreenState extends State<BookingsScreen> {
                                     color: AppColors.slate500,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    booking.scheduleLabel,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.slate600,
+                                  Expanded(
+                                    child: Text(
+                                      booking.scheduleLabel,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.slate600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -211,11 +213,13 @@ class _BookingsScreenState extends State<BookingsScreen> {
                                     color: AppColors.slate500,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    '${booking.technicianName} · ${booking.technicianJob}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.slate600,
+                                  Expanded(
+                                    child: Text(
+                                      '${booking.technicianName} · ${booking.technicianJob}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.slate600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -360,12 +364,20 @@ class _BookingsScreenState extends State<BookingsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -449,7 +461,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
+        ),
         ),
       ),
     );

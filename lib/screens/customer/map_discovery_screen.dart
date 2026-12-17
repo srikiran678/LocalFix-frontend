@@ -12,6 +12,7 @@ import '../../models/localfix_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/localfix_components.dart';
+import '../../widgets/location_prompt.dart';
 
 class MapDiscoveryScreen extends StatefulWidget {
   const MapDiscoveryScreen({super.key, required this.state});
@@ -27,6 +28,7 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
   double _zoom = 14.0;
   int _selectedIndex = 0;
   bool _followUser = false;
+  bool _pinMode = false;
   LatLng? _lastMovedUserPos;
   Timer? _searchDebounce;
   List<PlaceSuggestion> _placeSuggestions = const [];
@@ -95,13 +97,19 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final detected = await widget.state.detectAndUseCurrentLocation();
     if (!mounted) return;
+    if (!detected &&
+        (widget.state.lastGpsStatus == GpsFixStatus.serviceDisabled ||
+            widget.state.lastGpsStatus == GpsFixStatus.permissionDenied)) {
+      await showLocationServiceDialog(context, widget.state);
+      return;
+    }
     setState(() => _zoom = 15.5);
     _mapController.move(widget.state.userLocation, 15.5);
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           detected
-              ? 'Live GPS tracking active · ${widget.state.area}'
+              ? 'Live GPS marked · ${widget.state.area}'
               : (widget.state.locationError ??
                   'Centered on ${widget.state.area}, ${widget.state.cityShort}'),
         ),
@@ -165,6 +173,24 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                   setState(() => _followUser = false);
                 }
               },
+              onTap: (_, point) async {
+                if (!_pinMode) return;
+                final messenger = ScaffoldMessenger.of(context);
+                setState(() {
+                  _pinMode = false;
+                  _followUser = false;
+                });
+                await widget.state.markPinOnMap(point);
+                if (!mounted) return;
+                _mapController.move(point, math.max(_zoom, 14.5));
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Marked location: ${widget.state.locationSummary}',
+                    ),
+                  ),
+                );
+              },
             ),
             children: [
               TileLayer(
@@ -188,29 +214,14 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                 markers: [
                   Marker(
                     point: widget.state.userLocation,
-                    width: 30,
-                    height: 30,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.blue600.withValues(alpha: 0.18),
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: AppColors.red600,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.slate900.withValues(alpha: 0.25),
-                              blurRadius: 8,
-                            ),
-                          ],
-                        ),
-                      ),
+                    width: 118,
+                    height: 54,
+                    alignment: Alignment.topCenter,
+                    child: UserLocationPinMarker(
+                      label: widget.state.trackingLiveLocation
+                          ? 'You · Live'
+                          : 'You · ${widget.state.area}',
+                      isLive: widget.state.trackingLiveLocation,
                     ),
                   ),
                   ...List.generate(list.length, (i) {
@@ -336,7 +347,9 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       Material(
                         color: widget.state.trackingLiveLocation
@@ -369,13 +382,13 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                                 Text(
                                   widget.state.trackingLiveLocation
                                       ? 'LIVE GPS'
-                                      : 'TAP FOR LIVE GPS',
+                                      : 'ENABLE GPS',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: widget.state.trackingLiveLocation
                                         ? AppColors.green700
-                                        : AppColors.slate600,
+                                        : AppColors.slate700,
                                   ),
                                 ),
                               ],
@@ -383,8 +396,47 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                           ),
                         ),
                       ),
-                      if (isTracking) ...[
-                        const SizedBox(width: 8),
+                      Material(
+                        color: _pinMode ? AppColors.tealPrimary : Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        elevation: 2,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () => setState(() => _pinMode = !_pinMode),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.add_location_alt_outlined,
+                                  size: 13,
+                                  color: _pinMode
+                                      ? Colors.white
+                                      : AppColors.tealPrimary,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  _pinMode
+                                      ? 'Tap map to mark…'
+                                      : 'Mark spot',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: _pinMode
+                                        ? Colors.white
+                                        : AppColors.tealPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (isTracking)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -403,7 +455,6 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   if (_placeSuggestions.isNotEmpty) ...[
@@ -512,37 +563,44 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
           // Right zoom + locate controls
           Positioned(
             right: 16,
-            top: MediaQuery.of(context).size.height * 0.36,
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              elevation: 5,
-              shadowColor: AppColors.slate900.withValues(alpha: 0.16),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _MapControlButton(
-                    icon: Icons.add_rounded,
-                    tooltip: 'Zoom in',
-                    onTap: () => _setZoom(_zoom + 1),
-                  ),
-                  const Divider(height: 1),
-                  _MapControlButton(
-                    icon: Icons.remove_rounded,
-                    tooltip: 'Zoom out',
-                    onTap: () => _setZoom(_zoom - 1),
-                  ),
-                  const Divider(height: 1),
-                  _MapControlButton(
-                    icon: Icons.my_location_rounded,
-                    iconColor: _followUser
-                        ? AppColors.tealPrimary
-                        : AppColors.blue600,
-                    tooltip: 'Use live GPS location',
-                    onTap: _centerOnUser,
-                  ),
-                ],
+            bottom: math.min(
+              MediaQuery.sizeOf(context).height * 0.43 + 16,
+              250.0,
+            ),
+            child: SafeArea(
+              top: false,
+              left: false,
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                elevation: 5,
+                shadowColor: AppColors.slate900.withValues(alpha: 0.16),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _MapControlButton(
+                      icon: Icons.add_rounded,
+                      tooltip: 'Zoom in',
+                      onTap: () => _setZoom(_zoom + 1),
+                    ),
+                    const Divider(height: 1),
+                    _MapControlButton(
+                      icon: Icons.remove_rounded,
+                      tooltip: 'Zoom out',
+                      onTap: () => _setZoom(_zoom - 1),
+                    ),
+                    const Divider(height: 1),
+                    _MapControlButton(
+                      icon: Icons.my_location_rounded,
+                      iconColor: _followUser
+                          ? AppColors.tealPrimary
+                          : AppColors.blue600,
+                      tooltip: 'Use live GPS location',
+                      onTap: _centerOnUser,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -553,6 +611,9 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
             right: 0,
             bottom: 0,
             child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.42,
+              ),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -569,8 +630,9 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
               ),
               child: SafeArea(
                 top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       width: 40,
@@ -641,29 +703,38 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   '${active.job} · ${active.distance} ($etaText)',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.slate500,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Row(
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 2,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    const Icon(
-                                      Icons.star_rounded,
-                                      size: 14,
-                                      color: AppColors.amber400,
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.star_rounded,
+                                          size: 14,
+                                          color: AppColors.amber400,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          active.rating,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.slate800,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      active.rating,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.slate800,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
                                     Text(
                                       active.available
                                           ? 'Available now'
@@ -741,12 +812,14 @@ class _MapDiscoveryScreenState extends State<MapDiscoveryScreen> {
                     const SizedBox(height: 10),
                     Text(
                       AppConfig.mapAttribution,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 9,
                         color: AppColors.slate400,
                       ),
                     ),
                   ],
+                  ),
                 ),
               ),
             ),

@@ -131,13 +131,14 @@ class RequestsScreen extends StatelessWidget {
                               ),
                               if (req.photoCount > 0) ...[
                                 const SizedBox(height: 14),
-                                Row(
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: List.generate(
                                     req.photoCount,
                                     (_) => Container(
                                       width: 64,
                                       height: 64,
-                                      margin: const EdgeInsets.only(right: 8),
                                       decoration: BoxDecoration(
                                         color: AppColors.slate100,
                                         borderRadius: BorderRadius.circular(12),

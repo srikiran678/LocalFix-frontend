@@ -236,6 +236,39 @@ class _TechRegisterScreenState extends State<TechRegisterScreen> {
                         label: 'Service area',
                         controller: _areaCtrl,
                       ),
+                      const SizedBox(height: 10),
+                      LocalFixButton(
+                        label: widget.state.detectingLocation
+                            ? 'Detecting & marking GPS…'
+                            : 'Pin my current GPS location',
+                        variant: LocalFixButtonVariant.soft,
+                        icon: Icons.my_location_rounded,
+                        disabled: widget.state.detectingLocation,
+                        onPressed: () async {
+                          final ok = await widget.state
+                              .detectAndUseCurrentLocation();
+                          if (!context.mounted) return;
+                          if (ok) {
+                            _areaCtrl.text = widget.state.area;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Marked service location: ${widget.state.locationSummary}',
+                                ),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  widget.state.locationError ??
+                                      'Enable device location or type your area above.',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
                       FormInputField(
                         label: 'Working hours',
                         controller: _hoursCtrl,

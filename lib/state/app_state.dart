@@ -94,6 +94,9 @@ class LocalFixState extends ChangeNotifier {
   DateTime? _lastTechLocationPushAt;
   bool _trackingLiveLocation = false;
   bool _detectingLocation = false;
+  bool _hasVerifiedLocation = false;
+  bool _locationPromptShownThisSession = false;
+  GpsFixStatus? _lastGpsStatus;
   String? _locationError;
   String? _trackedBookingId;
 
@@ -418,6 +421,9 @@ class LocalFixState extends ChangeNotifier {
   LatLng get userLocation => _userLocation;
   bool get trackingLiveLocation => _trackingLiveLocation;
   bool get detectingLocation => _detectingLocation;
+  bool get hasVerifiedLocation => _hasVerifiedLocation;
+  bool get locationPromptShownThisSession => _locationPromptShownThisSession;
+  GpsFixStatus? get lastGpsStatus => _lastGpsStatus;
   String? get locationError => _locationError;
   String? get trackedBookingId => _trackedBookingId;
   String? get currentAvatarUrl => _currentProfile?.avatarUrl;
@@ -1194,6 +1200,15 @@ class LocalFixState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void markLocationPromptShown() {
+    _locationPromptShownThisSession = true;
+  }
+
+  Future<bool> openDeviceLocationSettings() =>
+      _locationService.openLocationSettings();
+
+  Future<bool> openDeviceAppSettings() => _locationService.openAppSettings();
+
   void setLocation({
     required String city,
     required String area,
@@ -1203,6 +1218,8 @@ class LocalFixState extends ChangeNotifier {
     _city = city;
     _area = area;
     _postalCode = postalCode;
+    _hasVerifiedLocation = true;
+    _locationError = null;
     if (coordinates != null) {
       _userLocation = coordinates;
       _technicians = _withRecalculatedDistances(_technicians);
@@ -1226,6 +1243,31 @@ class LocalFixState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> markPinOnMap(LatLng coords) async {
+    _userLocation = coords;
+    _hasVerifiedLocation = true;
+    _locationError = null;
+    _technicians = _withRecalculatedDistances(_technicians);
+    notifyListeners();
+
+    final reversed = await _locationService.reverseGeocode(coords);
+    if (reversed != null) {
+      setLocation(
+        city: reversed.city,
+        area: reversed.area,
+        postalCode: reversed.postalCode,
+        coordinates: coords,
+      );
+    } else {
+      setLocation(
+        city: _city,
+        area: _area,
+        postalCode: _postalCode,
+        coordinates: coords,
+      );
+    }
+  }
+
   Future<List<PlaceSuggestion>> searchMapTilerPlaces(String query) {
     return _locationService.searchPlaces(query);
   }
@@ -1233,10 +1275,12 @@ class LocalFixState extends ChangeNotifier {
   Future<bool> detectAndUseCurrentLocation() async {
     _detectingLocation = true;
     _locationError = null;
+    _locationPromptShownThisSession = true;
     notifyListeners();
 
     final fix = await _locationService.getCurrentLocation();
     _detectingLocation = false;
+    _lastGpsStatus = fix.status;
     if (!fix.ok || fix.coordinates == null) {
       _locationError = fix.message;
       notifyListeners();
@@ -1244,6 +1288,7 @@ class LocalFixState extends ChangeNotifier {
     }
 
     final coords = fix.coordinates!;
+    _hasVerifiedLocation = true;
     final reversed = await _locationService.reverseGeocode(coords);
     if (reversed != null) {
       setLocation(

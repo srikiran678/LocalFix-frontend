@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../models/localfix_models.dart';
@@ -42,12 +44,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
           child: Column(
             children: [
-              SizedBox(
-                height: 56,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const LocalFixLogo(compact: true),
+                    const Flexible(child: LocalFixLogo(compact: true)),
                     TextButton(
                       onPressed: () => widget.state.go(AppScreen.role),
                       child: const Text(
@@ -63,92 +65,110 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
               ),
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: 1,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 300),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.tealSoft,
-                            borderRadius: BorderRadius.circular(38),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Positioned(
-                                right: -38,
-                                top: -38,
-                                child: Container(
-                                  width: 160,
-                                  height: 160,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                      width: 28,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: 160,
-                                height: 160,
-                                alignment: Alignment.center,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final artSize = math.min(
+                      280.0,
+                      math.min(
+                        constraints.maxWidth * 0.72,
+                        math.max(150.0, constraints.maxHeight * 0.44),
+                      ),
+                    );
+                    return Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: artSize,
+                              height: artSize,
+                              child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.tealDeep.withValues(
-                                        alpha: 0.1,
+                                  color: AppColors.tealSoft,
+                                  borderRadius: BorderRadius.circular(38),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Positioned(
+                                      right: -38,
+                                      top: -38,
+                                      child: Container(
+                                        width: artSize * 0.54,
+                                        height: artSize * 0.54,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            width: 24,
+                                          ),
+                                        ),
                                       ),
-                                      blurRadius: 28,
-                                      offset: const Offset(0, 12),
+                                    ),
+                                    Container(
+                                      width: artSize * 0.56,
+                                      height: artSize * 0.56,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColors.tealDeep
+                                                .withValues(alpha: 0.1),
+                                            blurRadius: 28,
+                                            offset: const Offset(0, 12),
+                                          ),
+                                        ],
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: AnimatedSwitcher(
+                                          duration: const Duration(
+                                            milliseconds: 250,
+                                          ),
+                                          child: _buildSlideArtwork(_slide),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 250),
-                                  child: _buildSlideArtwork(_slide),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              current.title,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 25,
+                                fontWeight: FontWeight.w700,
+                                height: 1.15,
+                                letterSpacing: -0.5,
+                                color: AppColors.slate900,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 310),
+                              child: Text(
+                                current.body,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  height: 1.55,
+                                  color: AppColors.slate500,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 36),
-                    Text(
-                      current.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 27,
-                        fontWeight: FontWeight.w700,
-                        height: 1.15,
-                        letterSpacing: -0.5,
-                        color: AppColors.slate900,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 310),
-                      child: Text(
-                        current.body,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.55,
-                          color: AppColors.slate500,
-                        ),
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
               Row(

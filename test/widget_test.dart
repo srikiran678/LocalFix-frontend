@@ -6,6 +6,7 @@ import 'package:localfix/core/config/app_config.dart';
 import 'package:localfix/core/location/location_service.dart';
 import 'package:localfix/features/bookings/data/booking_repository.dart';
 import 'package:localfix/main.dart';
+import 'package:localfix/models/localfix_models.dart';
 import 'package:localfix/providers/localfix_providers.dart';
 import 'package:localfix/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -333,5 +334,78 @@ void main() {
       BookingRepository.allowedTransitions['completed']!.isEmpty,
       isTrue,
     );
+  });
+
+  testWidgets('Narrow phone (354dp) & large text scale render without overflow', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(354, 792));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(() {
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    final state = LocalFixState(
+      skipInitialSplash: true,
+      locationService: _FakeLocationService(),
+    );
+    addTearDown(state.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          skipInitialSplashProvider.overrideWithValue(true),
+          locationServiceProvider.overrideWithValue(_FakeLocationService()),
+          localFixStateProvider.overrideWith((ref) => state),
+        ],
+        child: const LocalFixApp(skipInitialSplash: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify Welcome & Role & Home & Services & Map & Tech Dashboard all render cleanly
+    expect(find.text('Continue'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'WelcomeScreen overflow');
+
+    state.go(AppScreen.role, triggerOverlay: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Continue as Customer'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'RoleScreen overflow');
+
+    state.go(AppScreen.home, triggerOverlay: false);
+    await tester.pumpAndSettle();
+    expect(find.text('What do you need?'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'HomeScreen overflow');
+
+    state.go(AppScreen.services, triggerOverlay: false);
+    await tester.pumpAndSettle();
+    expect(find.text('All services'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'ServicesScreen overflow');
+
+    state.go(AppScreen.map, triggerOverlay: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Mark spot'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'MapScreen overflow');
+
+    state.setRole(UserRole.tech);
+    state.go(AppScreen.techDashboard, triggerOverlay: false);
+    await tester.pumpAndSettle();
+    expect(find.text('New requests'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'TechDashboard overflow');
+  });
+
+  test('markPinOnMap updates userLocation and marks hasVerifiedLocation', () async {
+    final state = LocalFixState(
+      skipInitialSplash: true,
+      locationService: _FakeLocationService(),
+    );
+    addTearDown(state.dispose);
+
+    expect(state.hasVerifiedLocation, isFalse);
+    await state.markPinOnMap(const LatLng(14.4426, 79.9865));
+    expect(state.hasVerifiedLocation, isTrue);
+    expect(state.userLocation.latitude, closeTo(14.4426, 0.0001));
+    expect(state.userLocation.longitude, closeTo(79.9865, 0.0001));
   });
 }

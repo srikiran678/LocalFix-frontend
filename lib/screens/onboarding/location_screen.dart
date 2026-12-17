@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/config/app_config.dart';
@@ -9,6 +11,7 @@ import '../../models/localfix_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/localfix_components.dart';
+import '../../widgets/location_prompt.dart';
 
 class LocationScreen extends StatefulWidget {
   const LocationScreen({super.key, required this.state});
@@ -20,6 +23,7 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
+  final MapController _mapController = MapController();
   String _query = '';
   Timer? _debounce;
   List<PlaceSuggestion> _remotePlaces = const [];
@@ -28,7 +32,14 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _mapController.dispose();
     super.dispose();
+  }
+
+  void _moveMap(LatLng target) {
+    try {
+      _mapController.move(target, 15.0);
+    } catch (_) {}
   }
 
   void _onQueryChanged(String value) {
@@ -68,6 +79,7 @@ class _LocationScreenState extends State<LocationScreen> {
         postalCode: '524003',
         coordinates: const LatLng(14.4378, 79.9850),
       );
+      _moveMap(widget.state.userLocation);
       widget.state.go(AppScreen.home);
       return;
     }
@@ -75,7 +87,7 @@ class _LocationScreenState extends State<LocationScreen> {
       SnackBar(
         content: Text(
           widget.state.locationError ??
-              'Unable to detect GPS location. Select an area below.',
+              'Unable to detect GPS location. Enable GPS or tap on the map below.',
         ),
       ),
     );
@@ -126,46 +138,135 @@ class _LocationScreenState extends State<LocationScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                 child: Column(
                   children: [
-                    Container(
-                      width: 112,
-                      height: 112,
-                      decoration: const BoxDecoration(
-                        color: AppColors.tealSoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.location_on_outlined,
-                        size: 48,
-                        color: AppColors.tealPrimary,
-                      ),
+                    Builder(
+                      builder: (context) {
+                        final mapHeight = math.min(
+                          220.0,
+                          math.max(
+                            165.0,
+                            MediaQuery.sizeOf(context).height * 0.27,
+                          ),
+                        );
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            height: mapHeight,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCE9DF),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.slate200),
+                            ),
+                            child: Stack(
+                              children: [
+                                FlutterMap(
+                                  mapController: _mapController,
+                                  options: MapOptions(
+                                    initialCenter: widget.state.userLocation,
+                                    initialZoom: 14.5,
+                                    minZoom: 10,
+                                    maxZoom: 18,
+                                    onTap: (_, point) async {
+                                      await widget.state.markPinOnMap(point);
+                                      if (!mounted) return;
+                                      _moveMap(point);
+                                    },
+                                  ),
+                                  children: [
+                                    TileLayer(
+                                      urlTemplate: AppConfig.mapTileUrlTemplate,
+                                      userAgentPackageName:
+                                          'com.example.localfix',
+                                      errorTileCallback:
+                                          (tile, error, stackTrace) {},
+                                    ),
+                                    MarkerLayer(
+                                      markers: [
+                                        Marker(
+                                          point: widget.state.userLocation,
+                                          width: 112,
+                                          height: 54,
+                                          alignment: Alignment.topCenter,
+                                          child: UserLocationPinMarker(
+                                            label: widget.state.area,
+                                            isLive: widget
+                                                .state.trackingLiveLocation,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                Positioned(
+                                  left: 10,
+                                  right: 10,
+                                  bottom: 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.94),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.pin_drop_rounded,
+                                          size: 16,
+                                          color: AppColors.tealPrimary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'Tap map to mark: ${widget.state.locationSummary}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.slate800,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
                     const Text(
                       'Services near you',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: AppColors.slate900,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 300),
+                      constraints: const BoxConstraints(maxWidth: 320),
                       child: const Text(
-                        'Allow location access to find technicians available in your area. We never share your exact location publicly.',
+                        'Enable GPS or tap anywhere on the map to mark your location in LocalFix.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
-                          height: 1.55,
+                          fontSize: 13,
+                          height: 1.5,
                           color: AppColors.slate500,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 18),
                     LocalFixButton(
                       label: widget.state.detectingLocation
                           ? 'Detecting live GPS...'
@@ -174,6 +275,62 @@ class _LocationScreenState extends State<LocationScreen> {
                       disabled: widget.state.detectingLocation,
                       onPressed: _useCurrentGps,
                     ),
+                    if (widget.state.hasVerifiedLocation) ...[
+                      const SizedBox(height: 10),
+                      LocalFixButton(
+                        label:
+                            'Confirm & use ${widget.state.area}',
+                        variant: LocalFixButtonVariant.soft,
+                        icon: Icons.check_circle_outline_rounded,
+                        onPressed: () => widget.state.go(AppScreen.home),
+                      ),
+                    ],
+                    if (widget.state.lastGpsStatus ==
+                            GpsFixStatus.serviceDisabled ||
+                        widget.state.lastGpsStatus ==
+                            GpsFixStatus.permissionDenied) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.amber50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.amber100),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.state.locationError ??
+                                  'Location access is off on this device.',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.amber900,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            LocalFixButton(
+                              label: widget.state.lastGpsStatus ==
+                                      GpsFixStatus.serviceDisabled
+                                  ? 'Open device GPS settings'
+                                  : 'Open app permission settings',
+                              variant: LocalFixButtonVariant.outline,
+                              icon: Icons.settings_outlined,
+                              onPressed: () async {
+                                if (widget.state.lastGpsStatus ==
+                                    GpsFixStatus.serviceDisabled) {
+                                  await widget.state
+                                      .openDeviceLocationSettings();
+                                } else {
+                                  await widget.state.openDeviceAppSettings();
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     const Row(
                       children: [
@@ -221,6 +378,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                 postalCode: place.postalCode,
                                 coordinates: place.coordinates,
                               );
+                              _moveMap(place.coordinates);
                               widget.state.go(AppScreen.home);
                             },
                             child: Container(
@@ -339,6 +497,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                 postalCode: loc.postal,
                                 coordinates: loc.coords,
                               );
+                              _moveMap(loc.coords);
                               widget.state.go(AppScreen.home);
                             },
                             child: Container(
