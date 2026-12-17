@@ -98,7 +98,9 @@ class ServicesScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: AppColors.slate100,
+                                        color: cat.fgColor.withValues(
+                                          alpha: 0.22,
+                                        ),
                                       ),
                                     ),
                                     child: Column(

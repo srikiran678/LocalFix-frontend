@@ -408,4 +408,25 @@ void main() {
     expect(state.userLocation.latitude, closeTo(14.4426, 0.0001));
     expect(state.userLocation.longitude, closeTo(79.9865, 0.0001));
   });
+
+  test('System back navigates in-app history instead of exiting on sub-screens', () {
+    final state = LocalFixState(
+      skipInitialSplash: true,
+      locationService: _FakeLocationService(),
+    );
+    addTearDown(state.dispose);
+
+    state.go(AppScreen.home, triggerOverlay: false);
+    state.go(AppScreen.services, triggerOverlay: false);
+    state.go(AppScreen.technicians, triggerOverlay: false);
+
+    expect(state.handleSystemBack(), isTrue);
+    expect(state.screen, AppScreen.services);
+
+    expect(state.handleSystemBack(), isTrue);
+    expect(state.screen, AppScreen.home);
+
+    // Root screen returns false (handled by double-back prompt in router)
+    expect(state.handleSystemBack(), isFalse);
+  });
 }

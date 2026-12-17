@@ -1088,7 +1088,13 @@ class LocalFixState extends ChangeNotifier {
   // Navigation & actions
   void go(AppScreen next, {bool triggerOverlay = true}) {
     if (_screen != next) {
-      _history.add(_screen);
+      if (next == AppScreen.home ||
+          next == AppScreen.techDashboard ||
+          next == AppScreen.welcome) {
+        _history.clear();
+      } else {
+        _history.add(_screen);
+      }
       _screen = next;
     }
     if (triggerOverlay &&
@@ -1118,6 +1124,81 @@ class LocalFixState extends ChangeNotifier {
     }
     _loading = false;
     notifyListeners();
+  }
+
+  /// Handles Android system Back / predictive-back gestures.
+  /// Returns `true` when navigation stayed inside the app, or `false` when on
+  /// a root screen (`welcome`, `home`, `techDashboard`).
+  bool handleSystemBack() {
+    if (_screen == AppScreen.booking && _bookingStep > 1) {
+      setBookingStep(_bookingStep - 1);
+      return true;
+    }
+
+    if (const {
+      AppScreen.welcome,
+      AppScreen.home,
+      AppScreen.techDashboard,
+    }.contains(_screen)) {
+      return false;
+    }
+
+    if (_history.isNotEmpty) {
+      goBack();
+      return true;
+    }
+
+    switch (_screen) {
+      case AppScreen.role:
+        go(AppScreen.welcome, triggerOverlay: false);
+        return true;
+      case AppScreen.login:
+      case AppScreen.techRegister:
+        go(AppScreen.role, triggerOverlay: false);
+        return true;
+      case AppScreen.location:
+        go(
+          isSignedIn ? AppScreen.home : AppScreen.login,
+          triggerOverlay: false,
+        );
+        return true;
+      case AppScreen.verification:
+        go(AppScreen.techRegister, triggerOverlay: false);
+        return true;
+      case AppScreen.requests:
+      case AppScreen.jobs:
+        go(AppScreen.techDashboard, triggerOverlay: false);
+        return true;
+      case AppScreen.notifications:
+      case AppScreen.profile:
+      case AppScreen.safety:
+      case AppScreen.profileDetail:
+        go(
+          isTech ? AppScreen.techDashboard : AppScreen.home,
+          triggerOverlay: false,
+        );
+        return true;
+      case AppScreen.booking:
+      case AppScreen.confirmed:
+        go(AppScreen.technician, triggerOverlay: false);
+        return true;
+      case AppScreen.technician:
+      case AppScreen.map:
+        go(AppScreen.technicians, triggerOverlay: false);
+        return true;
+      case AppScreen.review:
+        go(AppScreen.bookings, triggerOverlay: false);
+        return true;
+      case AppScreen.services:
+      case AppScreen.technicians:
+      case AppScreen.bookings:
+        go(AppScreen.home, triggerOverlay: false);
+        return true;
+      case AppScreen.welcome:
+      case AppScreen.home:
+      case AppScreen.techDashboard:
+        return false;
+    }
   }
 
   void setRole(UserRole role) {

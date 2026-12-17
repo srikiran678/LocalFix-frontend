@@ -5,6 +5,7 @@ class AppColors {
   AppColors._();
 
   static const Color tealPrimary = Color(0xFF0F766E);
+  static const Color tealBright = Color(0xFF14B8A6);
   static const Color tealDark = Color(0xFF115E59);
   static const Color tealDeep = Color(0xFF134E4A);
   static const Color tealSoft = Color(0xFFF0FDFA);
@@ -13,8 +14,12 @@ class AppColors {
   static const Color tealLightText = Color(0xFFCCFBF1);
 
   static const Color splashCream = Color(0xFFEFEBDB);
-  static const Color background = Color(0xFFF8FAFC);
+  static const Color background = Color(0xFFF5F9F8);
+  static const Color warmCreamCard = Color(0xFFFFFBF2);
   static const Color surface = Color(0xFFFFFFFF);
+  static const Color coralPrimary = Color(0xFFF97316);
+  static const Color indigoSoft = Color(0xFFEEF2FF);
+  static const Color indigo700 = Color(0xFF4338CA);
 
   static const Color slate900 = Color(0xFF0F172A);
   static const Color slate800 = Color(0xFF1E293B);

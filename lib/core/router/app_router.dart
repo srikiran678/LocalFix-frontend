@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -79,15 +80,53 @@ String routePathForScreen(AppScreen screen) {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final state = ref.watch(localFixStateProvider);
+  DateTime? lastRootBackAt;
+
+  Future<bool> handleBackForContext(BuildContext context) async {
+    final nav = Navigator.of(context, rootNavigator: true);
+    if (nav.canPop()) {
+      return false;
+    }
+    if (state.handleSystemBack()) {
+      return true;
+    }
+    final now = DateTime.now();
+    if (lastRootBackAt != null &&
+        now.difference(lastRootBackAt!) < const Duration(seconds: 2)) {
+      await SystemNavigator.pop();
+      return true;
+    }
+    lastRootBackAt = now;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 2),
+          content: Text('Press back again to exit LocalFix'),
+        ),
+      );
+    return true;
+  }
 
   Widget wrapShell(Widget Function() builder) {
     return ListenableBuilder(
       listenable: state,
-      builder: (context, _) => Stack(
-        children: [
-          builder(),
-          if (state.loading) const LoadingOverlay(),
-        ],
+      builder: (context, _) => BackButtonListener(
+        onBackButtonPressed: () => handleBackForContext(context),
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              handleBackForContext(context);
+            }
+          },
+          child: Stack(
+            children: [
+              builder(),
+              if (state.loading) const LoadingOverlay(),
+            ],
+          ),
+        ),
       ),
     );
   }

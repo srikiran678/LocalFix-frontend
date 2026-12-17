@@ -64,6 +64,11 @@ class RoleScreen extends StatelessWidget {
                         const SizedBox(height: 28),
                         _RoleOptionCard(
                           icon: Icons.person_outline_rounded,
+                          iconBg: AppColors.tealMint,
+                          iconFg: AppColors.tealPrimary,
+                          accentBorder: AppColors.tealBorder.withValues(
+                            alpha: 0.65,
+                          ),
                           title: 'Continue as Customer',
                           subtitle:
                               'Find, compare and book trusted local professionals.',
@@ -75,6 +80,9 @@ class RoleScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         _RoleOptionCard(
                           icon: Icons.handyman_outlined,
+                          iconBg: AppColors.orange50,
+                          iconFg: AppColors.coralPrimary,
+                          accentBorder: const Color(0xFFFDBA74),
                           title: 'Join as Technician',
                           subtitle:
                               'Grow your business and manage service requests.',
@@ -132,12 +140,18 @@ class RoleScreen extends StatelessWidget {
 class _RoleOptionCard extends StatelessWidget {
   const _RoleOptionCard({
     required this.icon,
+    required this.iconBg,
+    required this.iconFg,
+    required this.accentBorder,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
+  final Color iconBg;
+  final Color iconFg;
+  final Color accentBorder;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -154,7 +168,7 @@ class _RoleOptionCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.slate200),
+            border: Border.all(color: accentBorder),
           ),
           child: Row(
             children: [
@@ -162,10 +176,10 @@ class _RoleOptionCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.tealMint,
+                  color: iconBg,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(icon, size: 28, color: AppColors.tealPrimary),
+                child: Icon(icon, size: 28, color: iconFg),
               ),
               const SizedBox(width: 14),
               Expanded(

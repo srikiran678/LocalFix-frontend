@@ -57,7 +57,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFFE6FAF5),
+                            Color(0xFFF6FCFA),
+                            Colors.white,
+                          ],
+                        ),
                         borderRadius: BorderRadius.vertical(
                           bottom: Radius.circular(28),
                         ),
@@ -247,6 +255,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                             borderRadius: BorderRadius.circular(
                                               15,
                                             ),
+                                            border: Border.all(
+                                              color: cat.fgColor.withValues(
+                                                alpha: 0.16,
+                                              ),
+                                            ),
                                           ),
                                           child: Icon(
                                             cat.iconData,
@@ -277,29 +290,52 @@ class _HomeScreenState extends State<HomeScreen> {
                             },
                           ),
                           const SizedBox(height: 26),
-                          Material(
-                            color: AppColors.tealDark,
-                            borderRadius: BorderRadius.circular(20),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.tealDeep,
+                                  AppColors.tealPrimary,
+                                  AppColors.tealBright,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.tealPrimary.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
                             clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () {
-                                state.selectCategory('All');
-                                state.go(AppScreen.map);
-                              },
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    right: -20,
-                                    bottom: -32,
-                                    child: Container(
-                                      width: 128,
-                                      height: 128,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.tealPrimary,
-                                        shape: BoxShape.circle,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () {
+                                  state.selectCategory('All');
+                                  state.go(AppScreen.map);
+                                },
+                                child: Stack(
+                                  children: [
+                                    Positioned(
+                                      right: -20,
+                                      bottom: -32,
+                                      child: Container(
+                                        width: 128,
+                                        height: 128,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.12,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
                                       ),
                                     ),
-                                  ),
                                   Positioned(
                                     right: 18,
                                     bottom: 18,
@@ -365,7 +401,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ],
                                     ),
                                   ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

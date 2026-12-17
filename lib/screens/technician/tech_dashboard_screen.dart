@@ -29,7 +29,14 @@ class TechDashboardScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
                     decoration: const BoxDecoration(
-                      color: AppColors.tealDark,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.tealDeep,
+                          AppColors.tealPrimary,
+                        ],
+                      ),
                       borderRadius: BorderRadius.vertical(
                         bottom: Radius.circular(28),
                       ),

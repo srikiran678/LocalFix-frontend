@@ -85,7 +85,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               height: artSize,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: AppColors.tealSoft,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: _slide == 0
+                                        ? const [
+                                            AppColors.tealSoft,
+                                            AppColors.tealMint,
+                                          ]
+                                        : _slide == 1
+                                        ? const [
+                                            AppColors.blue50,
+                                            AppColors.indigoSoft,
+                                          ]
+                                        : const [
+                                            AppColors.emerald50,
+                                            AppColors.amber50,
+                                          ],
+                                  ),
                                   borderRadius: BorderRadius.circular(38),
                                 ),
                                 clipBehavior: Clip.antiAlias,

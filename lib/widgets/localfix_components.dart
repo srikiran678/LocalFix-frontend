@@ -1048,35 +1048,39 @@ class _SplashLoaderState extends State<SplashLoader>
               color: AppColors.slate500,
             ),
           ),
-          const SizedBox(height: 36),
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(3, (index) {
-                  final phase = (_controller.value - index * 0.16) % 1.0;
-                  final dy = phase < 0.5
-                      ? -4 * (1 - (phase * 2 - 0.5).abs() * 2)
-                      : 0.0;
-                  return Transform.translate(
-                    offset: Offset(0, dy.clamp(-5.0, 0.0)),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: AppColors.tealPrimary.withValues(
-                          alpha: phase < 0.5 ? 1.0 : 0.4,
-                        ),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  );
-                }),
-                  );
-                },
+          const SizedBox(height: 28),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: AppColors.tealPrimary.withValues(alpha: 0.16),
               ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.tealPrimary,
+                  ),
+                ),
+                SizedBox(width: 10),
+                Text(
+                  'Loading LocalFix…',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.tealDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
             ],
           ),
         ),
